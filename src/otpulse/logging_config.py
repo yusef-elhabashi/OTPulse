@@ -41,11 +41,16 @@ def configure_logging(log_dir: Path, level: str = "INFO") -> None:
     """Attach the rotating JSON file handler to the ``otpulse`` logger (idempotent)."""
     logger = logging.getLogger("otpulse")
     logger.setLevel(level.upper())
-    if any(isinstance(handler, RotatingFileHandler) for handler in logger.handlers):
-        return
+    path = (log_dir / "otpulse.log").resolve()
+    for handler in list(logger.handlers):
+        if isinstance(handler, RotatingFileHandler):
+            if Path(handler.baseFilename) == path:
+                return
+            logger.removeHandler(handler)
+            handler.close()
     log_dir.mkdir(parents=True, exist_ok=True)
     handler = RotatingFileHandler(
-        log_dir / "otpulse.log", maxBytes=5_000_000, backupCount=5, encoding="utf-8"
+        path, maxBytes=5_000_000, backupCount=5, encoding="utf-8", delay=True
     )
     handler.setFormatter(JsonFormatter())
     logger.addHandler(handler)

@@ -92,8 +92,10 @@ def _edges(covered: Period, bucket: Bucket, timezone: str) -> pd.DatetimeIndex:
         step: pd.DateOffset | pd.Timedelta = pd.DateOffset(days=7 if bucket is Bucket.WEEK else 1)
     else:
         size = pd.Timedelta(minutes=10 if bucket is Bucket.TEN_MINUTES else 60)
-        since_midnight = begin.minute * 60 + begin.second + begin.microsecond / 1e6
-        first = begin - pd.Timedelta(seconds=since_midnight % size.total_seconds())
+        into_hour = timedelta(
+            minutes=begin.minute, seconds=begin.second, microseconds=begin.microsecond
+        )
+        first = begin - into_hour % size.to_pytimedelta()
         step = size
     edges = [first]
     while edges[-1] < finish:

@@ -46,3 +46,31 @@ def verify_backup(path: Path) -> None:
 def list_backups(backup_dir: Path) -> list[Path]:
     """Existing backups, newest first."""
     return sorted(backup_dir.glob("otpulse-*.db"), reverse=True)
+
+
+def restore_database(url: str, backup: Path, backup_dir: Path) -> Path | None:
+    """Replace the live database with a verified backup.
+
+    The current database is backed up first; its path is returned. Stop the dashboard before
+    restoring, so that nothing writes in between.
+    """
+    if not backup.is_file():
+        raise DatabaseError(f"{backup} does not exist.")
+    verify_backup(backup)
+    database = Database(url)
+    target = database.sqlite_path
+    if target is None:
+        raise DatabaseError("Built-in restore covers SQLite only. Use your server's tools.")
+    try:
+        saved = (
+            backup_database(database, backup_dir, label="before-restore")
+            if target.is_file()
+            else None
+        )
+    finally:
+        database.dispose()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(backup)) as source, closing(sqlite3.connect(target)) as live:
+        source.backup(live)
+    verify_backup(target)
+    return saved
