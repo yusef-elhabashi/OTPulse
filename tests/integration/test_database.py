@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -77,6 +78,39 @@ def test_a_failed_transaction_leaves_nothing_behind(database: Database) -> None:
         interrupted()
     with database.session() as session:
         assert session.scalars(select(models.DataSource)).all() == []
+
+
+def test_parallel_read_then_write_transactions_all_succeed(database: Database) -> None:
+    """The live simulator, an import and an analysis may all write at once."""
+    with database.session() as session:
+        session.add(_source())
+    errors: list[Exception] = []
+
+    def bump() -> None:
+        try:
+            for _ in range(25):
+                with database.session() as session:
+                    source = session.scalars(select(models.DataSource)).one()
+                    source.revision += 1
+        except Exception as error:
+            errors.append(error)
+
+    threads = [threading.Thread(target=bump) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert errors == []
+    with database.reader() as session:
+        assert session.scalars(select(models.DataSource.revision)).one() == 100
+
+
+def test_reading_is_not_blocked_by_an_open_write(database: Database) -> None:
+    with database.session() as writer:
+        writer.add(_source("Uncommitted"))
+        writer.flush()
+        with database.reader() as session:
+            assert session.scalars(select(models.DataSource)).all() == []
 
 
 def test_foreign_keys_are_enforced(database: Database) -> None:

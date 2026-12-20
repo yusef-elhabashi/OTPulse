@@ -68,7 +68,7 @@ class ImportService:
     ) -> ImportPreview:
         """Validate without storing anything."""
         normalized = normalize(draft.table, mapping, options)
-        with self._database.session() as session:
+        with self._database.reader() as session:
             source = _find_source(session, source_name)
             if source is None:
                 return ImportPreview(normalized, 0, None)

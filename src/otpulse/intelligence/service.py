@@ -11,6 +11,7 @@ import logging
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from itertools import batched
 from typing import Any
 
@@ -39,6 +40,9 @@ from otpulse.system.settings import load_settings
 
 logger = logging.getLogger(__name__)
 _CHUNK = 500
+_ATTEMPTS = 3
+"""Recomputations when records arrive meanwhile. The last result is stored regardless."""
+_GONE = "That data source no longer exists."
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +54,19 @@ class AnalysisSummary:
     seconds: float
 
 
+@dataclass(frozen=True, slots=True)
+class _Analysis:
+    """Results computed from one revision of a data source, not yet stored."""
+
+    revision: int
+    horizon: datetime | None
+    event_count: int
+    correlation_params: CorrelationParams
+    parameters: dict[str, Any]
+    findings: list[Finding]
+    correlations: list[Correlation]
+
+
 class IntelligenceService:
     def __init__(self, database: Database) -> None:
         self._database = database
@@ -57,41 +74,23 @@ class IntelligenceService:
     def analyse(self, data_source_id: int, username: str | None = None) -> AnalysisSummary:
         """Detect patterns and correlate events using the current settings and rules."""
         began = time.perf_counter()
-        with self._database.session() as session:
-            source = session.get(DataSource, data_source_id)
-            if source is None:
-                raise NotFoundError("That data source no longer exists.")
-            detection = load_settings(session, DetectionParams)
-            correlation = load_settings(session, CorrelationParams)
-            rules = enabled_specs(session)
-            events = load_event_views(session, data_source_id)
-            horizon = source.horizon or utc_now()
-
-            findings = run_detectors(events, horizon, detection, rules)
-            correlations = correlate(events, horizon, correlation)
-
-            run = AnalysisRun(
-                data_source_id=data_source_id,
-                horizon=source.horizon,
-                parameters={
-                    "detection": detection.model_dump(mode="json"),
-                    "correlation": correlation.model_dump(mode="json"),
-                    "rules": [rule.model_dump(mode="json") for rule in rules],
-                },
-                event_count=len(events),
-                detection_count=len(findings),
-                correlation_count=len(correlations),
-                username=username,
-            )
-            session.add(run)
-            session.flush()
-            _save_findings(session, data_source_id, run.id, findings)
-            _save_correlations(session, data_source_id, run.id, correlations, correlation)
-            run.finished_at = utc_now()
-            source.revision += 1
-            summary = AnalysisSummary(
-                run.id, len(events), len(findings), len(correlations), time.perf_counter() - began
-            )
+        for attempt in range(1, _ATTEMPTS + 1):
+            work = self._compute(data_source_id)
+            with self._database.session() as session:
+                source = session.get(DataSource, data_source_id)
+                if source is None:
+                    raise NotFoundError(_GONE)
+                if source.revision != work.revision and attempt < _ATTEMPTS:
+                    continue  # new records arrived while computing
+                run_id = _save(session, source, work, username)
+                break
+        summary = AnalysisSummary(
+            run_id,
+            work.event_count,
+            len(work.findings),
+            len(work.correlations),
+            time.perf_counter() - began,
+        )
         logger.info(
             "Analysis finished",
             extra={"data_source_id": data_source_id, "events": summary.events,
@@ -99,6 +98,50 @@ class IntelligenceService:
                    "seconds": round(summary.seconds, 3)},
         )  # fmt: skip
         return summary
+
+    def _compute(self, data_source_id: int) -> _Analysis:
+        """Read and analyse without holding the write lock."""
+        with self._database.reader() as session:
+            source = session.get(DataSource, data_source_id)
+            if source is None:
+                raise NotFoundError(_GONE)
+            detection = load_settings(session, DetectionParams)
+            correlation = load_settings(session, CorrelationParams)
+            rules = enabled_specs(session)
+            events = load_event_views(session, data_source_id)
+        horizon = source.horizon or utc_now()
+        return _Analysis(
+            revision=source.revision,
+            horizon=source.horizon,
+            event_count=len(events),
+            correlation_params=correlation,
+            parameters={
+                "detection": detection.model_dump(mode="json"),
+                "correlation": correlation.model_dump(mode="json"),
+                "rules": [rule.model_dump(mode="json") for rule in rules],
+            },
+            findings=run_detectors(events, horizon, detection, rules),
+            correlations=correlate(events, horizon, correlation),
+        )
+
+
+def _save(session: Session, source: DataSource, work: _Analysis, username: str | None) -> int:
+    run = AnalysisRun(
+        data_source_id=source.id,
+        horizon=work.horizon,
+        parameters=work.parameters,
+        event_count=work.event_count,
+        detection_count=len(work.findings),
+        correlation_count=len(work.correlations),
+        username=username,
+    )
+    session.add(run)
+    session.flush()
+    _save_findings(session, source.id, run.id, work.findings)
+    _save_correlations(session, source.id, run.id, work.correlations, work.correlation_params)
+    run.finished_at = utc_now()
+    source.revision += 1
+    return run.id
 
 
 def _save_findings(
