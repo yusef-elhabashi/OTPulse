@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+
+# Local data: databases, backups, logs, exports and imported plant logs never belong in git
+/data/
+/logs/
+/exports/
+/backups/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Secrets and machine-local configuration
+.env
+.env.*
+!.env.example
+secrets.toml
+*.pem
+*.key
+*.pfx
+
+# Media build intermediates (the finished video is kept out of git, see docs/DEMO_VIDEO.md)
+/media-build/
+/docs/video/*.mp4
+
+# Editors, OS, local tooling
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store
