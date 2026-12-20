@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from otpulse.db.models import ThresholdRule
+from otpulse.db.models import SystemSetting, ThresholdRule
 from otpulse.detection.params import ThresholdRuleSpec
 from otpulse.domain.enums import Priority, ThresholdMetric
 from otpulse.errors import InputError, NotFoundError
@@ -30,7 +30,15 @@ DEFAULT_RULES: tuple[dict[str, object], ...] = (
 )
 """Added once, when a database is created. They can be edited, disabled or deleted."""
 
+_SEEDED = "default_rules_added"
 _FILTERS = ("area", "equipment", "tag_contains")
+
+
+def add_default_rules(session: Session) -> None:
+    """Add the default rules to a new database, and never again."""
+    if session.get(SystemSetting, _SEEDED) is None:
+        session.add(SystemSetting(key=_SEEDED, value=True))
+        session.add_all(ThresholdRule(enabled=True, **rule) for rule in DEFAULT_RULES)
 
 
 def list_rules(session: Session) -> list[ThresholdRule]:
