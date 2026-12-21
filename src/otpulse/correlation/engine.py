@@ -364,7 +364,7 @@ class _Correlator:
             results.append(
                 Correlation(
                     method=CorrelationMethod.CAUSAL_CANDIDATE,
-                    title=f"{first.alarm} came before {len(alarms) - 1} related alarms",
+                    title=f"{first.alarm} came before {_count(len(alarms) - 1, 'related alarm')}",
                     window_start=group.window_start,
                     window_end=group.window_end,
                     members=tuple(
@@ -379,8 +379,8 @@ class _Correlator:
                     strength_parts=group.strength_parts,
                     metrics={**group.metrics, "lead_seconds": lead, "based_on": basis},
                     explanation=(
-                        f"{first.alarm} activated {format_span(lead)} before the next of "
-                        f"{len(alarms) - 1} alarms that share its {basis}. "
+                        f"{first.alarm} activated {format_span(lead)} before the first of "
+                        f"{_count(len(alarms) - 1, 'alarm')} on the same {basis}. "
                         f"{self._recurrence_text(first, group.strength_parts['recurrence'])} "
                         "Being first is not proof of cause. Check it against the process."
                     ),
@@ -390,6 +390,10 @@ class _Correlator:
                 )
             )
         return results
+
+
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
 
 
 def _rounded(parts: dict[str, float]) -> dict[str, float]:

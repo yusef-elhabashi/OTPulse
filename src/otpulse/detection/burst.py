@@ -2,7 +2,8 @@
 
 A burst is ``min_activations`` activations within ``window_seconds`` that involve at least
 ``min_distinct_alarms`` different alarms. The second condition separates a process upset,
-which many alarms report at once, from a single chattering alarm.
+which many alarms report at once, from a single chattering alarm. Both must hold in the same
+window.
 """
 
 from __future__ import annotations
@@ -29,11 +30,16 @@ def detect_bursts(
     window = timedelta(seconds=params.window_seconds)
     times = [event.activated_at for event in events]
     findings = []
-    for episode in find_episodes(times, window, params.min_activations):
+    episodes = find_episodes(
+        times,
+        window,
+        params.min_activations,
+        kinds=[event.definition_id for event in events],
+        min_kinds=params.min_distinct_alarms,
+    )
+    for episode in episodes:
         members = events[episode.first : episode.last + 1]
         distinct = len({event.definition_id for event in members})
-        if distinct < params.min_distinct_alarms:
-            continue
         areas = sorted({event.area for event in members})
         start, end = members[0].activated_at, members[-1].activated_at
         span = (end - start).total_seconds()

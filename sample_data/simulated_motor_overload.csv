@@ -1,0 +1,52 @@
+Timestamp,Tag,Condition,Equipment,Equipment Name,Equipment Type,Parent Equipment,Area,Priority,State,Description,Value,Limit,Engineering Unit,Operator,Data Origin
+2026-01-05T00:06:00.197Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACTIVE,Intake flow low,176.46,180.0,m³/h,,SIMULATED
+2026-01-05T00:12:40.799Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACKNOWLEDGED,Intake flow low,169.61,180.0,m³/h,operator-b,SIMULATED
+2026-01-05T00:23:03.930Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,CLEARED,Intake flow low,182.56,180.0,m³/h,,SIMULATED
+2026-01-05T01:30:09.439Z,V-101.TRAVEL,TMO,V-101,Intake valve,Valve,,Intake,High,ACTIVE,Valve travel timeout,,,,,SIMULATED
+2026-01-05T01:31:49.068Z,V-101.TRAVEL,TMO,V-101,Intake valve,Valve,,Intake,High,ACKNOWLEDGED,Valve travel timeout,,,,operator-a,SIMULATED
+2026-01-05T01:34:59.089Z,V-101.TRAVEL,TMO,V-101,Intake valve,Valve,,Intake,High,CLEARED,Valve travel timeout,,,,,SIMULATED
+2026-01-05T02:52:58.194Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,ACTIVE,Position deviation,5.28,5.0,%,,SIMULATED
+2026-01-05T02:58:18.144Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,ACKNOWLEDGED,Position deviation,5.13,5.0,%,operator-a,SIMULATED
+2026-01-05T03:00:00.000Z,M-401.CURR,HI,M-401,Distribution pump A motor,Motor,P-401,Distribution,Medium,ACTIVE,Motor current high,42.55,42.0,A,,SIMULATED
+2026-01-05T03:01:35.516Z,M-401.WIND,HI,M-401,Distribution pump A motor,Motor,P-401,Distribution,High,ACTIVE,Winding temperature high,124.36,120.0,°C,,SIMULATED
+2026-01-05T03:02:58.502Z,M-401.WIND,HIHI,M-401,Distribution pump A motor,Motor,P-401,Distribution,Critical,ACTIVE,Winding temperature very high,141.71,140.0,°C,,SIMULATED
+2026-01-05T03:03:26.260Z,M-401.OVLD,TRIP,M-401,Distribution pump A motor,Motor,P-401,Distribution,Critical,ACTIVE,Motor overload trip,,,,,SIMULATED
+2026-01-05T03:03:34.025Z,M-401.WIND,HI,M-401,Distribution pump A motor,Motor,P-401,Distribution,High,ACKNOWLEDGED,Winding temperature high,123.08,120.0,°C,operator-a,SIMULATED
+2026-01-05T03:03:55.869Z,P-401.RUN,TRIP,P-401,Distribution pump A,Pump,,Distribution,Critical,ACTIVE,Pump tripped,,,,,SIMULATED
+2026-01-05T03:03:56.933Z,M-401.WIND,HIHI,M-401,Distribution pump A motor,Motor,P-401,Distribution,Critical,ACKNOWLEDGED,Winding temperature very high,142.39,140.0,°C,operator-b,SIMULATED
+2026-01-05T03:04:17.058Z,PT-401.PV,LO,PT-401,Distribution header pressure,Pressure sensor,,Distribution,Medium,ACTIVE,Header pressure low,3.92,4.0,bar,,SIMULATED
+2026-01-05T03:04:29.896Z,M-401.OVLD,TRIP,M-401,Distribution pump A motor,Motor,P-401,Distribution,Critical,ACKNOWLEDGED,Motor overload trip,,,,operator-b,SIMULATED
+2026-01-05T03:04:33.078Z,P-401.RUN,TRIP,P-401,Distribution pump A,Pump,,Distribution,Critical,ACKNOWLEDGED,Pump tripped,,,,operator-b,SIMULATED
+2026-01-05T03:05:26.313Z,M-401.CURR,HI,M-401,Distribution pump A motor,Motor,P-401,Distribution,Medium,ACKNOWLEDGED,Motor current high,44.01,42.0,A,operator-a,SIMULATED
+2026-01-05T03:07:41.237Z,PT-401.PV,LO,PT-401,Distribution header pressure,Pressure sensor,,Distribution,Medium,ACKNOWLEDGED,Header pressure low,3.8,4.0,bar,operator-a,SIMULATED
+2026-01-05T03:10:03.486Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,CLEARED,Position deviation,4.73,5.0,%,,SIMULATED
+2026-01-05T03:12:22.026Z,M-401.CURR,HI,M-401,Distribution pump A motor,Motor,P-401,Distribution,Medium,CLEARED,Motor current high,41.6,42.0,A,,SIMULATED
+2026-01-05T03:19:43.643Z,M-401.WIND,HIHI,M-401,Distribution pump A motor,Motor,P-401,Distribution,Critical,CLEARED,Winding temperature very high,137.32,140.0,°C,,SIMULATED
+2026-01-05T03:23:20.956Z,M-401.WIND,HI,M-401,Distribution pump A motor,Motor,P-401,Distribution,High,CLEARED,Winding temperature high,113.08,120.0,°C,,SIMULATED
+2026-01-05T03:29:46.585Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,ACTIVE,Valve travel timeout,,,,,SIMULATED
+2026-01-05T03:32:45.496Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,ACKNOWLEDGED,Valve travel timeout,,,,operator-c,SIMULATED
+2026-01-05T03:37:55.144Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,CLEARED,Valve travel timeout,,,,,SIMULATED
+2026-01-05T03:39:26.689Z,PT-401.PV,LO,PT-401,Distribution header pressure,Pressure sensor,,Distribution,Medium,CLEARED,Header pressure low,4.24,4.0,bar,,SIMULATED
+2026-01-05T03:46:21.066Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,ACTIVE,Motor current high,43.72,42.0,A,,SIMULATED
+2026-01-05T03:48:38.327Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,ACKNOWLEDGED,Motor current high,43.58,42.0,A,operator-c,SIMULATED
+2026-01-05T03:52:26.061Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,CLEARED,Motor current high,40.64,42.0,A,,SIMULATED
+2026-01-05T03:53:02.953Z,P-401.RUN,TRIP,P-401,Distribution pump A,Pump,,Distribution,Critical,CLEARED,Pump tripped,,,,,SIMULATED
+2026-01-05T03:55:55.828Z,M-401.OVLD,TRIP,M-401,Distribution pump A motor,Motor,P-401,Distribution,Critical,CLEARED,Motor overload trip,,,,,SIMULATED
+2026-01-05T04:12:41.843Z,P-102.SUCT,LO,P-102,Intake pump B,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.76,0.8,bar,,SIMULATED
+2026-01-05T04:17:18.314Z,P-102.SUCT,LO,P-102,Intake pump B,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.75,0.8,bar,operator-b,SIMULATED
+2026-01-05T04:25:38.863Z,P-102.SUCT,LO,P-102,Intake pump B,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.85,0.8,bar,,SIMULATED
+2026-01-05T04:40:07.117Z,M-102.WIND,HI,M-102,Intake pump B motor,Motor,P-102,Intake,High,ACTIVE,Winding temperature high,125.71,120.0,°C,,SIMULATED
+2026-01-05T04:41:55.017Z,M-102.WIND,HI,M-102,Intake pump B motor,Motor,P-102,Intake,High,ACKNOWLEDGED,Winding temperature high,125.6,120.0,°C,operator-c,SIMULATED
+2026-01-05T04:43:11.207Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,ACTIVE,Valve travel timeout,,,,,SIMULATED
+2026-01-05T04:44:10.613Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,ACKNOWLEDGED,Valve travel timeout,,,,operator-b,SIMULATED
+2026-01-05T04:47:45.433Z,PT-201.PV,LO,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Medium,ACTIVE,Filter inlet pressure low,1.42,1.5,bar,,SIMULATED
+2026-01-05T04:47:57.683Z,M-102.WIND,HI,M-102,Intake pump B motor,Motor,P-102,Intake,High,CLEARED,Winding temperature high,115.79,120.0,°C,,SIMULATED
+2026-01-05T04:52:02.957Z,PT-201.PV,LO,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Medium,ACKNOWLEDGED,Filter inlet pressure low,1.48,1.5,bar,operator-b,SIMULATED
+2026-01-05T04:55:10.221Z,PT-201.PV,LO,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Medium,CLEARED,Filter inlet pressure low,1.56,1.5,bar,,SIMULATED
+2026-01-05T04:58:50.383Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,CLEARED,Valve travel timeout,,,,,SIMULATED
+2026-01-05T05:18:32.221Z,P-402.VIB,HI,P-402,Distribution pump B,Pump,,Distribution,Medium,ACTIVE,Vibration high,4.55,4.5,mm/s,,SIMULATED
+2026-01-05T05:21:31.933Z,P-402.VIB,HI,P-402,Distribution pump B,Pump,,Distribution,Medium,ACKNOWLEDGED,Vibration high,4.54,4.5,mm/s,operator-c,SIMULATED
+2026-01-05T05:21:58.215Z,P-402.VIB,HI,P-402,Distribution pump B,Pump,,Distribution,Medium,CLEARED,Vibration high,4.34,4.5,mm/s,,SIMULATED
+2026-01-05T05:34:45.136Z,P-402.SEAL,LEAK,P-402,Distribution pump B,Pump,,Distribution,Low,ACTIVE,Seal leakage detected,,,,,SIMULATED
+2026-01-05T05:40:17.511Z,P-402.SEAL,LEAK,P-402,Distribution pump B,Pump,,Distribution,Low,ACKNOWLEDGED,Seal leakage detected,,,,operator-a,SIMULATED
+2026-01-05T05:43:12.707Z,P-402.SEAL,LEAK,P-402,Distribution pump B,Pump,,Distribution,Low,CLEARED,Seal leakage detected,,,,,SIMULATED

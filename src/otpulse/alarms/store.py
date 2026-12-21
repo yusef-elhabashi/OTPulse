@@ -19,6 +19,7 @@ from sqlalchemy import func, insert, select, update
 from sqlalchemy.orm import Session
 
 from otpulse.alarms.assets import AssetRegistry
+from otpulse.db.bulk import insert_returning_ids
 from otpulse.db.models import AlarmEvent, AlarmStateTransition, DataSource, ImportJob
 from otpulse.domain.enums import AlarmAction
 from otpulse.domain.records import CanonicalRecord
@@ -253,12 +254,8 @@ def _occurrence_state(item: Occurrence) -> dict[str, Any]:
 
 
 def _insert_events(session: Session, rows: list[dict[str, Any]]) -> dict[str, int]:
-    if not rows:
-        return {}
     rows.sort(key=lambda row: row["activated_at"])
-    ids = session.scalars(
-        insert(AlarmEvent).returning(AlarmEvent.id, sort_by_parameter_order=True), rows
-    )
+    ids = insert_returning_ids(session, AlarmEvent, rows)
     return dict(zip((row["activation_key"] for row in rows), ids, strict=True))
 
 

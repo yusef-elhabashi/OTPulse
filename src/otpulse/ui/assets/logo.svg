@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 40" role="img" aria-label="OTPulse">
+  <circle cx="20" cy="20" r="17" fill="none" stroke="#2A4456" stroke-width="2"/>
+  <path d="M3 20h9l3.5-9 6 18 4.5-13 2.5 4H37" fill="none" stroke="#3CC4BD" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="48" y="28" font-family="Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif" font-size="24" font-weight="600" fill="#E6EDF3">OT<tspan font-weight="400">Pulse</tspan></text>
+</svg>

@@ -32,10 +32,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from otpulse.analytics.kpis import Kpi
-from otpulse.detection.findings import format_span
+from otpulse.analytics.formatting import format_kpi
 from otpulse.domain.enums import CorrelationMethod, Priority
-from otpulse.reporting.content import INSUFFICIENT, ReportContent
+from otpulse.reporting.content import ReportContent
 
 INK, SECONDARY, RULE = HexColor("#14212C"), HexColor("#566573"), HexColor("#D5DCE2")
 NAVY, TEAL, PANEL = HexColor("#12283A"), HexColor("#0F7F7B"), HexColor("#F3F6F8")
@@ -156,19 +155,6 @@ def _fit(text: str, length: int) -> str:
 def _text(value: object) -> str:
     """Escape text from alarm logs: Paragraph would otherwise read it as markup."""
     return escape(str(value))
-
-
-def format_kpi(kpi: Kpi) -> str:
-    """A KPI value with its unit, as printed in tiles."""
-    if kpi.value is None:
-        return INSUFFICIENT
-    if kpi.unit == "s":
-        return format_span(kpi.value)
-    if kpi.unit == "%":
-        return f"{kpi.value:.1f}%"
-    if float(kpi.value).is_integer() and kpi.unit in ("alarms", "floods"):
-        return f"{kpi.value:,.0f}"
-    return f"{kpi.value:,.2f}"
 
 
 def _table(

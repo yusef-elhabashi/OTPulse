@@ -1,0 +1,55 @@
+Timestamp,Tag,Condition,Equipment,Equipment Name,Equipment Type,Parent Equipment,Area,Priority,State,Description,Value,Limit,Engineering Unit,Operator,Data Origin
+2026-01-05T00:28:49.945Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACTIVE,Distribution flow low,157.69,160.0,m³/h,,SIMULATED
+2026-01-05T00:29:34.210Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACKNOWLEDGED,Distribution flow low,154.99,160.0,m³/h,operator-a,SIMULATED
+2026-01-05T00:38:59.202Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,CLEARED,Distribution flow low,168.54,160.0,m³/h,,SIMULATED
+2026-01-05T00:41:16.023Z,PT-201.SIG,FAULT,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Low,ACTIVE,Filter inlet pressure signal fault,,,,,SIMULATED
+2026-01-05T00:46:12.503Z,PT-201.SIG,FAULT,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Low,CLEARED,Filter inlet pressure signal fault,,,,,SIMULATED
+2026-01-05T00:47:27.192Z,FT-401.SIG,FAULT,FT-401,Distribution flow,Flow sensor,,Distribution,Low,ACTIVE,Distribution flow signal fault,,,,,SIMULATED
+2026-01-05T00:47:30.716Z,PT-201.SIG,FAULT,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Low,ACKNOWLEDGED,Filter inlet pressure signal fault,,,,operator-c,SIMULATED
+2026-01-05T00:51:42.002Z,FT-401.SIG,FAULT,FT-401,Distribution flow,Flow sensor,,Distribution,Low,CLEARED,Distribution flow signal fault,,,,,SIMULATED
+2026-01-05T00:54:35.631Z,FT-401.SIG,FAULT,FT-401,Distribution flow,Flow sensor,,Distribution,Low,ACKNOWLEDGED,Distribution flow signal fault,,,,operator-c,SIMULATED
+2026-01-05T01:09:16.455Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,65.91,65.0,°C,,SIMULATED
+2026-01-05T01:09:53.672Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,66.43,65.0,°C,operator-c,SIMULATED
+2026-01-05T01:27:13.347Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,64.57,65.0,°C,,SIMULATED
+2026-01-05T01:55:11.169Z,P-402.SEAL,LEAK,P-402,Distribution pump B,Pump,,Distribution,Low,ACTIVE,Seal leakage detected,,,,,SIMULATED
+2026-01-05T01:56:57.160Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACTIVE,Distribution flow low,158.84,160.0,m³/h,,SIMULATED
+2026-01-05T01:57:31.386Z,P-402.SEAL,LEAK,P-402,Distribution pump B,Pump,,Distribution,Low,ACKNOWLEDGED,Seal leakage detected,,,,operator-c,SIMULATED
+2026-01-05T01:58:26.063Z,P-402.SEAL,LEAK,P-402,Distribution pump B,Pump,,Distribution,Low,CLEARED,Seal leakage detected,,,,,SIMULATED
+2026-01-05T01:59:17.480Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACKNOWLEDGED,Distribution flow low,155.77,160.0,m³/h,operator-b,SIMULATED
+2026-01-05T02:00:00.000Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,ACTIVE,Position deviation,5.26,5.0,%,,SIMULATED
+2026-01-05T02:00:36.402Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,ACTIVE,Valve travel timeout,,,,,SIMULATED
+2026-01-05T02:01:48.172Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,ACKNOWLEDGED,Valve travel timeout,,,,operator-a,SIMULATED
+2026-01-05T02:02:22.950Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,65.95,65.0,°C,,SIMULATED
+2026-01-05T02:03:17.177Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,67.51,65.0,°C,operator-b,SIMULATED
+2026-01-05T02:03:54.506Z,TT-201.PV,HIHI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,Critical,ACTIVE,Reaction temperature very high,76.54,75.0,°C,,SIMULATED
+2026-01-05T02:05:07.053Z,TT-201.PV,HIHI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,Critical,ACKNOWLEDGED,Reaction temperature very high,76.18,75.0,°C,operator-a,SIMULATED
+2026-01-05T02:05:51.685Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,ACKNOWLEDGED,Position deviation,5.18,5.0,%,operator-c,SIMULATED
+2026-01-05T02:09:04.889Z,V-101.TRAVEL,TMO,V-101,Intake valve,Valve,,Intake,High,ACTIVE,Valve travel timeout,,,,,SIMULATED
+2026-01-05T02:10:21.426Z,V-101.TRAVEL,TMO,V-101,Intake valve,Valve,,Intake,High,ACKNOWLEDGED,Valve travel timeout,,,,operator-b,SIMULATED
+2026-01-05T02:12:44.645Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,CLEARED,Distribution flow low,167.86,160.0,m³/h,,SIMULATED
+2026-01-05T02:24:27.984Z,V-101.TRAVEL,TMO,V-101,Intake valve,Valve,,Intake,High,CLEARED,Valve travel timeout,,,,,SIMULATED
+2026-01-05T02:24:39.543Z,TT-201.PV,HIHI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,Critical,CLEARED,Reaction temperature very high,73.03,75.0,°C,,SIMULATED
+2026-01-05T02:44:56.857Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,64.59,65.0,°C,,SIMULATED
+2026-01-05T02:49:45.469Z,V-201.TRAVEL,TMO,V-201,Cooling water valve,Valve,,Treatment,High,CLEARED,Valve travel timeout,,,,,SIMULATED
+2026-01-05T02:54:18.262Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,CLEARED,Position deviation,4.84,5.0,%,,SIMULATED
+2026-01-05T03:30:00.000Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,66.93,65.0,°C,,SIMULATED
+2026-01-05T03:30:53.006Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,65.63,65.0,°C,operator-a,SIMULATED
+2026-01-05T03:32:30.000Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,62.34,65.0,°C,,SIMULATED
+2026-01-05T03:37:38.977Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,68.01,65.0,°C,,SIMULATED
+2026-01-05T03:38:48.150Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,67.74,65.0,°C,operator-b,SIMULATED
+2026-01-05T03:40:08.977Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,63.74,65.0,°C,,SIMULATED
+2026-01-05T03:46:37.069Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,66.49,65.0,°C,,SIMULATED
+2026-01-05T03:48:19.750Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,67.18,65.0,°C,operator-a,SIMULATED
+2026-01-05T03:49:07.069Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,62.43,65.0,°C,,SIMULATED
+2026-01-05T03:54:58.647Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,67.83,65.0,°C,,SIMULATED
+2026-01-05T03:56:37.306Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,67.92,65.0,°C,operator-c,SIMULATED
+2026-01-05T03:57:28.647Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,62.78,65.0,°C,,SIMULATED
+2026-01-05T04:01:38.248Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,67.11,65.0,°C,,SIMULATED
+2026-01-05T04:02:49.528Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,66.75,65.0,°C,operator-c,SIMULATED
+2026-01-05T04:04:08.248Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,62.14,65.0,°C,,SIMULATED
+2026-01-05T04:11:28.112Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,68.61,65.0,°C,,SIMULATED
+2026-01-05T04:12:18.956Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,68.6,65.0,°C,operator-c,SIMULATED
+2026-01-05T04:13:58.112Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,62.37,65.0,°C,,SIMULATED
+2026-01-05T04:31:35.797Z,PT-201.SIG,FAULT,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Low,ACTIVE,Filter inlet pressure signal fault,,,,,SIMULATED
+2026-01-05T04:34:37.560Z,PT-201.SIG,FAULT,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Low,CLEARED,Filter inlet pressure signal fault,,,,,SIMULATED
+2026-01-05T04:39:50.341Z,PT-201.SIG,FAULT,PT-201,Filter inlet pressure,Pressure sensor,,Treatment,Low,ACKNOWLEDGED,Filter inlet pressure signal fault,,,,operator-c,SIMULATED

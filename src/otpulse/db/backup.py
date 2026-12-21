@@ -25,6 +25,8 @@ def backup_database(database: Database, backup_dir: Path, label: str = "manual")
     target = backup_dir / f"otpulse-{stamp}-{safe_label}.db"
     with closing(sqlite3.connect(source)) as live, closing(sqlite3.connect(target)) as copy:
         live.backup(copy)
+        # A copy of a WAL database is in WAL mode too, and would leave -wal and -shm files behind.
+        copy.execute("PRAGMA journal_mode=DELETE")
     verify_backup(target)
     return target
 

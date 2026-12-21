@@ -51,7 +51,7 @@ def server() -> Iterator[tuple[str, dict[str, str]]]:
 
     thread = threading.Thread(target=lambda: asyncio.run(serve()), daemon=True)
     thread.start()
-    assert ready.wait(20)
+    assert ready.wait(90), "building the address space is slow on a busy computer"
     yield endpoint, nodes
     stop.set()
     thread.join(10)

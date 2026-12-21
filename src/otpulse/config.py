@@ -12,6 +12,8 @@ from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEFAULT_PORT = 8501
+
 
 def _default_home() -> Path:
     """Use the source checkout when running from one, otherwise the user's home."""
@@ -31,6 +33,10 @@ class AppConfig(BaseSettings):
     log_level: str = "INFO"
     max_upload_mb: int = Field(default=50, ge=1, le=1024)
     max_import_rows: int = Field(default=500_000, ge=1)
+    bind_address: str = "127.0.0.1"
+    """Address the dashboard listens on. Change it only behind a TLS reverse proxy."""
+    allowed_hosts: tuple[str, ...] = ()
+    """Extra host names the dashboard answers to, as a JSON list."""
     session_idle_minutes: int = Field(default=30, ge=1)
     session_max_hours: int = Field(default=12, ge=1)
 

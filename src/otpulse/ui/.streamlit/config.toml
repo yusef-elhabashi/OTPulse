@@ -1,0 +1,43 @@
+[server]
+headless = true
+fileWatcherType = "none"
+disconnectedSessionTTL = 60
+
+[logger]
+level = "warning"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+showSidebarNavigation = false
+
+[theme]
+base = "dark"
+primaryColor = "#1FA5A0"
+backgroundColor = "#0A131C"
+secondaryBackgroundColor = "#122230"
+textColor = "#E6EDF3"
+linkColor = "#3CC4BD"
+borderColor = "#22384A"
+redColor = "#E5484D"
+orangeColor = "#D98A1F"
+blueColor = "#4F8CE8"
+grayColor = "#8A9BAB"
+font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
+headingFont = "Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif"
+codeFont = "'Cascadia Mono', Consolas, ui-monospace, monospace"
+baseFontSize = 14
+baseRadius = "3px"
+buttonRadius = "3px"
+showWidgetBorder = true
+dataframeBorderColor = "#1B2E3D"
+dataframeHeaderBackgroundColor = "#122230"
+dataframeHeaderTextColor = "#A9B8C6"
+
+[theme.sidebar]
+backgroundColor = "#070E15"
+secondaryBackgroundColor = "#122230"
+borderColor = "#182837"

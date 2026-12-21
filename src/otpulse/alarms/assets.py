@@ -56,11 +56,25 @@ class AssetRegistry:
                 if parent is None:
                     parent = self._new_equipment(record.parent_equipment, record.area)
                     self._session.flush()
-                self._equipment[record.equipment].parent_id = parent.id
+                child = self._equipment[record.equipment]
+                if not self._is_part_of(parent, child):  # two assets cannot contain each other
+                    child.parent_id = parent.id
         for key, record in latest.items():
             self._definition(key, record)
         self._session.flush()
         return {key: self._definitions[key].id for key in latest}
+
+    def _is_part_of(self, item: Equipment, other: Equipment) -> bool:
+        """Whether ``item`` is ``other`` or lies somewhere below it."""
+        by_id = {entry.id: entry for entry in self._equipment.values()}
+        seen: set[int] = set()
+        current: Equipment | None = item
+        while current is not None and current.id not in seen:
+            if current.id == other.id:
+                return True
+            seen.add(current.id)
+            current = by_id.get(current.parent_id) if current.parent_id else None
+        return False
 
     def _area(self, name: str) -> Area:
         area = self._areas.get(name)
@@ -74,7 +88,8 @@ class AssetRegistry:
         item = self._equipment.get(record.equipment)
         if item is None:
             item = self._new_equipment(record.equipment, record.area)
-        if item.area_id == self._area(UNASSIGNED).id and record.area != UNASSIGNED:
+        unassigned = self._areas.get(UNASSIGNED)
+        if unassigned and item.area_id == unassigned.id and record.area != UNASSIGNED:
             item.area_id = self._areas[record.area].id
         item.name = item.name or record.equipment_name
         if item.equipment_type in (None, EquipmentType.OTHER) and record.equipment_type:

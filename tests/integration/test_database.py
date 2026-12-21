@@ -154,6 +154,7 @@ def test_backup_is_a_complete_verified_copy(database: Database, tmp_path: Path) 
     path = backup_database(database, tmp_path / "backups", label="before / upgrade")
     assert path.name.endswith("-before-upgrade.db")
     assert list_backups(tmp_path / "backups") == [path]
+    assert [item.name for item in path.parent.iterdir()] == [path.name]  # no -wal or -shm
     copy = Database(f"sqlite:///{path.as_posix()}")
     with copy.session() as session:
         assert session.scalars(select(models.DataSource.name)).all() == ["Backed up"]

@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from otpulse.analytics.equipment import rank_equipment
+from otpulse.analytics.formatting import INSUFFICIENT
 from otpulse.analytics.frames import activated_in, overlapping
 from otpulse.analytics.kpis import KpiSet, KpiStatus, compute_kpis
 from otpulse.analytics.period import Period
@@ -30,8 +31,6 @@ from otpulse.domain.enums import (
 from otpulse.domain.references import correlation_ref, detection_ref, event_ref
 from otpulse.errors import InputError
 from otpulse.version import __version__
-
-INSUFFICIENT = "Insufficient Data"
 
 Row = list[Any]
 
@@ -130,7 +129,7 @@ def build_content(
                     if row.reference in cited
                 ],
             ),
-            "alarms": _alarm_table(inside),
+            "alarms": alarm_table(inside),
             "limitations": Table(
                 "Limitations", ["Note"], [[note] for note in limitations(snapshot, inside, kpis)]
             ),
@@ -331,7 +330,9 @@ def _correlation_table(correlations: pd.DataFrame) -> Table:
     )  # fmt: skip
 
 
-def _alarm_table(inside: pd.DataFrame) -> Table:
+def alarm_table(inside: pd.DataFrame) -> Table:
+    """Every field of the given alarm events. Also used for the Alarm Center download."""
+
     def moment(value: pd.Timestamp) -> datetime | None:
         return None if pd.isna(value) else value.to_pydatetime()
 

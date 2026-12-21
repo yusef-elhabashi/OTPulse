@@ -1,0 +1,94 @@
+Timestamp,Tag,Condition,Equipment,Equipment Name,Equipment Type,Parent Equipment,Area,Priority,State,Description,Value,Limit,Engineering Unit,Operator,Data Origin
+2026-01-05T00:44:17.414Z,M-402.WIND,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,High,ACTIVE,Winding temperature high,126.55,120.0,°C,,SIMULATED
+2026-01-05T00:44:34.013Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACTIVE,Distribution flow low,152.83,160.0,m³/h,,SIMULATED
+2026-01-05T00:45:35.740Z,M-402.WIND,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,High,ACKNOWLEDGED,Winding temperature high,123.55,120.0,°C,operator-b,SIMULATED
+2026-01-05T00:49:25.104Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACKNOWLEDGED,Distribution flow low,151.63,160.0,m³/h,operator-a,SIMULATED
+2026-01-05T00:50:30.083Z,M-402.WIND,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,High,CLEARED,Winding temperature high,118.1,120.0,°C,,SIMULATED
+2026-01-05T00:55:28.029Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,CLEARED,Distribution flow low,168.91,160.0,m³/h,,SIMULATED
+2026-01-05T00:58:12.466Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.77,0.8,bar,,SIMULATED
+2026-01-05T00:58:28.096Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Vibration high,4.68,4.5,mm/s,,SIMULATED
+2026-01-05T01:00:38.541Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.76,0.8,bar,operator-c,SIMULATED
+2026-01-05T01:02:04.382Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.84,0.8,bar,,SIMULATED
+2026-01-05T01:03:01.537Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.59,4.5,mm/s,operator-a,SIMULATED
+2026-01-05T01:03:05.863Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Vibration high,4.32,4.5,mm/s,,SIMULATED
+2026-01-05T01:10:58.388Z,T-302.LVL,HI,T-302,Clear water tank B,Tank,,Storage,Medium,ACTIVE,Level high,88.97,85.0,%,,SIMULATED
+2026-01-05T01:12:48.357Z,T-302.LVL,HI,T-302,Clear water tank B,Tank,,Storage,Medium,ACKNOWLEDGED,Level high,87.88,85.0,%,operator-a,SIMULATED
+2026-01-05T01:21:00.798Z,T-301.LVL,LO,T-301,Clear water tank A,Tank,,Storage,High,ACTIVE,Level low,19.59,20.0,%,,SIMULATED
+2026-01-05T01:21:21.402Z,T-302.LVL,HI,T-302,Clear water tank B,Tank,,Storage,Medium,CLEARED,Level high,80.13,85.0,%,,SIMULATED
+2026-01-05T01:22:43.982Z,T-301.LVL,LO,T-301,Clear water tank A,Tank,,Storage,High,ACKNOWLEDGED,Level low,19.25,20.0,%,operator-a,SIMULATED
+2026-01-05T01:36:37.440Z,T-301.LVL,LO,T-301,Clear water tank A,Tank,,Storage,High,CLEARED,Level low,20.73,20.0,%,,SIMULATED
+2026-01-05T02:22:51.352Z,M-402.CURR,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,Medium,ACTIVE,Motor current high,42.68,42.0,A,,SIMULATED
+2026-01-05T02:26:35.708Z,M-402.CURR,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,Medium,ACKNOWLEDGED,Motor current high,44.41,42.0,A,operator-a,SIMULATED
+2026-01-05T02:26:44.580Z,M-402.CURR,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,Medium,CLEARED,Motor current high,41.12,42.0,A,,SIMULATED
+2026-01-05T02:36:54.768Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.78,0.8,bar,,SIMULATED
+2026-01-05T02:37:06.564Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Vibration high,4.73,4.5,mm/s,,SIMULATED
+2026-01-05T02:39:35.198Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.76,0.8,bar,operator-c,SIMULATED
+2026-01-05T02:40:40.961Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.59,4.5,mm/s,operator-b,SIMULATED
+2026-01-05T02:41:07.059Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Vibration high,4.44,4.5,mm/s,,SIMULATED
+2026-01-05T02:41:10.552Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.84,0.8,bar,,SIMULATED
+2026-01-05T04:01:04.361Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACTIVE,Distribution flow low,151.24,160.0,m³/h,,SIMULATED
+2026-01-05T04:02:22.630Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.76,0.8,bar,,SIMULATED
+2026-01-05T04:02:35.647Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Vibration high,4.54,4.5,mm/s,,SIMULATED
+2026-01-05T04:04:05.291Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.61,4.5,mm/s,operator-a,SIMULATED
+2026-01-05T04:04:28.050Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.76,0.8,bar,operator-b,SIMULATED
+2026-01-05T04:04:42.110Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACKNOWLEDGED,Distribution flow low,152.21,160.0,m³/h,operator-b,SIMULATED
+2026-01-05T04:07:03.666Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.82,0.8,bar,,SIMULATED
+2026-01-05T04:07:44.565Z,M-102.CURR,HI,M-102,Intake pump B motor,Motor,P-102,Intake,Medium,ACTIVE,Motor current high,43.43,42.0,A,,SIMULATED
+2026-01-05T04:08:14.563Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Vibration high,4.35,4.5,mm/s,,SIMULATED
+2026-01-05T04:11:38.813Z,M-102.CURR,HI,M-102,Intake pump B motor,Motor,P-102,Intake,Medium,ACKNOWLEDGED,Motor current high,43.88,42.0,A,operator-c,SIMULATED
+2026-01-05T04:13:42.483Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,CLEARED,Distribution flow low,166.98,160.0,m³/h,,SIMULATED
+2026-01-05T04:17:32.325Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Vibration high,4.68,4.5,mm/s,,SIMULATED
+2026-01-05T04:21:33.855Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.74,4.5,mm/s,operator-a,SIMULATED
+2026-01-05T04:22:51.127Z,M-102.CURR,HI,M-102,Intake pump B motor,Motor,P-102,Intake,Medium,CLEARED,Motor current high,40.04,42.0,A,,SIMULATED
+2026-01-05T04:25:07.485Z,M-402.WIND,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,High,ACTIVE,Winding temperature high,123.48,120.0,°C,,SIMULATED
+2026-01-05T04:25:53.686Z,M-402.WIND,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,High,ACKNOWLEDGED,Winding temperature high,126.18,120.0,°C,operator-b,SIMULATED
+2026-01-05T04:27:38.046Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Vibration high,4.24,4.5,mm/s,,SIMULATED
+2026-01-05T04:32:29.852Z,M-402.WIND,HI,M-402,Distribution pump B motor,Motor,P-402,Distribution,High,CLEARED,Winding temperature high,117.36,120.0,°C,,SIMULATED
+2026-01-05T05:11:12.490Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.75,0.8,bar,,SIMULATED
+2026-01-05T05:11:28.260Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Vibration high,4.64,4.5,mm/s,,SIMULATED
+2026-01-05T05:15:46.353Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.84,0.8,bar,,SIMULATED
+2026-01-05T05:15:51.587Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.59,4.5,mm/s,operator-c,SIMULATED
+2026-01-05T05:16:08.602Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.78,0.8,bar,operator-c,SIMULATED
+2026-01-05T05:16:10.662Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Vibration high,4.33,4.5,mm/s,,SIMULATED
+2026-01-05T06:01:39.442Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,ACTIVE,Motor current high,44.15,42.0,A,,SIMULATED
+2026-01-05T06:06:08.559Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,ACKNOWLEDGED,Motor current high,43.27,42.0,A,operator-b,SIMULATED
+2026-01-05T06:11:02.259Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,CLEARED,Motor current high,41.75,42.0,A,,SIMULATED
+2026-01-05T06:30:00.000Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.77,0.8,bar,,SIMULATED
+2026-01-05T06:30:10.097Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Vibration high,4.57,4.5,mm/s,,SIMULATED
+2026-01-05T06:30:27.040Z,P-101.VIB,HIHI,P-101,Intake pump A,Pump,,Intake,High,ACTIVE,Vibration very high,7.45,7.1,mm/s,,SIMULATED
+2026-01-05T06:30:31.402Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,ACTIVE,Motor current high,42.66,42.0,A,,SIMULATED
+2026-01-05T06:30:42.686Z,P-101.RUN,TRIP,P-101,Intake pump A,Pump,,Intake,Critical,ACTIVE,Pump tripped,,,,,SIMULATED
+2026-01-05T06:30:51.425Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACTIVE,Intake flow low,171.67,180.0,m³/h,,SIMULATED
+2026-01-05T06:31:07.171Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACTIVE,Intake flow very low,112.99,120.0,m³/h,,SIMULATED
+2026-01-05T06:31:32.674Z,P-101.RUN,TRIP,P-101,Intake pump A,Pump,,Intake,Critical,ACKNOWLEDGED,Pump tripped,,,,operator-b,SIMULATED
+2026-01-05T06:31:52.252Z,P-101.VIB,HIHI,P-101,Intake pump A,Pump,,Intake,High,ACKNOWLEDGED,Vibration very high,7.46,7.1,mm/s,operator-a,SIMULATED
+2026-01-05T06:31:59.802Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.66,4.5,mm/s,operator-b,SIMULATED
+2026-01-05T06:32:13.224Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACKNOWLEDGED,Intake flow very low,119.15,120.0,m³/h,operator-c,SIMULATED
+2026-01-05T06:32:35.688Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,CLEARED,Motor current high,40.0,42.0,A,,SIMULATED
+2026-01-05T06:33:52.045Z,P-101.VIB,HIHI,P-101,Intake pump A,Pump,,Intake,High,CLEARED,Vibration very high,7.04,7.1,mm/s,,SIMULATED
+2026-01-05T06:34:01.901Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.77,0.8,bar,operator-b,SIMULATED
+2026-01-05T06:35:20.039Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACKNOWLEDGED,Intake flow low,176.7,180.0,m³/h,operator-a,SIMULATED
+2026-01-05T06:36:05.721Z,M-101.CURR,HI,M-101,Intake pump A motor,Motor,P-101,Intake,Medium,ACKNOWLEDGED,Motor current high,42.25,42.0,A,operator-c,SIMULATED
+2026-01-05T06:36:08.515Z,P-101.VIB,HI,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Vibration high,4.4,4.5,mm/s,,SIMULATED
+2026-01-05T06:39:12.300Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.81,0.8,bar,,SIMULATED
+2026-01-05T06:50:49.809Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.79,0.8,bar,,SIMULATED
+2026-01-05T06:53:23.577Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.76,0.8,bar,operator-a,SIMULATED
+2026-01-05T07:00:24.677Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.81,0.8,bar,,SIMULATED
+2026-01-05T07:03:49.250Z,P-101.RUN,TRIP,P-101,Intake pump A,Pump,,Intake,Critical,CLEARED,Pump tripped,,,,,SIMULATED
+2026-01-05T07:04:44.630Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,CLEARED,Intake flow very low,121.07,120.0,m³/h,,SIMULATED
+2026-01-05T07:10:10.722Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,CLEARED,Intake flow low,181.62,180.0,m³/h,,SIMULATED
+2026-01-05T07:10:20.599Z,P-401.SUCT,LO,P-401,Distribution pump A,Pump,,Distribution,Medium,ACTIVE,Suction pressure low,0.77,0.8,bar,,SIMULATED
+2026-01-05T07:10:29.547Z,P-102.SUCT,LO,P-102,Intake pump B,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.79,0.8,bar,,SIMULATED
+2026-01-05T07:13:22.196Z,P-401.SUCT,LO,P-401,Distribution pump A,Pump,,Distribution,Medium,CLEARED,Suction pressure low,0.81,0.8,bar,,SIMULATED
+2026-01-05T07:13:50.835Z,P-102.SUCT,LO,P-102,Intake pump B,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.79,0.8,bar,operator-c,SIMULATED
+2026-01-05T07:14:22.451Z,P-102.SUCT,LO,P-102,Intake pump B,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.81,0.8,bar,,SIMULATED
+2026-01-05T07:16:20.759Z,P-401.SUCT,LO,P-401,Distribution pump A,Pump,,Distribution,Medium,ACKNOWLEDGED,Suction pressure low,0.75,0.8,bar,operator-a,SIMULATED
+2026-01-05T07:37:11.278Z,P-102.SEAL,LEAK,P-102,Intake pump B,Pump,,Intake,Low,ACTIVE,Seal leakage detected,,,,,SIMULATED
+2026-01-05T07:43:31.978Z,V-301.TRAVEL,TMO,V-301,Storage inlet valve,Valve,,Storage,High,ACTIVE,Valve travel timeout,,,,,SIMULATED
+2026-01-05T07:44:07.046Z,P-102.SEAL,LEAK,P-102,Intake pump B,Pump,,Intake,Low,ACKNOWLEDGED,Seal leakage detected,,,,operator-b,SIMULATED
+2026-01-05T07:44:58.244Z,V-301.TRAVEL,TMO,V-301,Storage inlet valve,Valve,,Storage,High,ACKNOWLEDGED,Valve travel timeout,,,,operator-a,SIMULATED
+2026-01-05T07:47:00.844Z,P-102.SEAL,LEAK,P-102,Intake pump B,Pump,,Intake,Low,CLEARED,Seal leakage detected,,,,,SIMULATED
+2026-01-05T07:55:02.933Z,V-301.TRAVEL,TMO,V-301,Storage inlet valve,Valve,,Storage,High,CLEARED,Valve travel timeout,,,,,SIMULATED
+2026-01-05T07:57:46.272Z,P-402.SUCT,LO,P-402,Distribution pump B,Pump,,Distribution,Medium,ACTIVE,Suction pressure low,0.77,0.8,bar,,SIMULATED
+2026-01-05T08:01:21.203Z,P-402.SUCT,LO,P-402,Distribution pump B,Pump,,Distribution,Medium,ACKNOWLEDGED,Suction pressure low,0.77,0.8,bar,operator-a,SIMULATED
+2026-01-05T08:12:14.824Z,P-402.SUCT,LO,P-402,Distribution pump B,Pump,,Distribution,Medium,CLEARED,Suction pressure low,0.83,0.8,bar,,SIMULATED

@@ -186,6 +186,24 @@ def test_one_chattering_alarm_is_not_a_burst(event: EventFactory) -> None:
     assert detect_bursts(events, at(HOUR), BurstParams()) == []
 
 
+def test_different_alarms_count_only_within_the_burst_window(event: EventFactory) -> None:
+    """Three unrelated alarms minutes apart do not turn one chattering alarm into a burst."""
+    chattering = [event(i * 8, 4) for i in range(75)]
+    others = [event(minute * 60 + 1, 5, tag=f"X{minute}.Y") for minute in (2, 5, 8)]
+    events = sorted([*chattering, *others], key=lambda item: item.activated_at)
+    assert detect_bursts(events, at(HOUR), BurstParams()) == []
+
+
+def test_a_burst_inside_a_chattering_episode_is_still_found(event: EventFactory) -> None:
+    chattering = [event(i * 8, 4) for i in range(75)]
+    upset = [event(300 + i, 60, tag=f"X{i}.Y") for i in range(5)]
+    events = sorted([*chattering, *upset], key=lambda item: item.activated_at)
+    (finding,) = detect_bursts(events, at(HOUR), BurstParams())
+    assert finding.metrics["distinct_alarms"] == 6
+    assert at(240) <= finding.window_start <= at(300)
+    assert finding.window_end <= at(365)
+
+
 # --- threshold rules ----------------------------------------------------------------------
 
 

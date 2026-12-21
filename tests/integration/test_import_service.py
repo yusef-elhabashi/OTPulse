@@ -212,3 +212,36 @@ def test_parent_equipment_is_linked(database: Database) -> None:
         parent = session.get(models.Equipment, motor.parent_id)
     assert parent is not None
     assert parent.tag == "P-101"
+
+
+def test_equipment_naming_each_other_as_parent_does_not_create_a_loop(database: Database) -> None:
+    header = "Timestamp,Tag,Priority,Equipment,Parent,Area\n"
+    import_text(
+        database,
+        header
+        + "2026-01-05 08:00:00,A.X,High,A,B,N\n"
+        + "2026-01-05 08:00:01,B.X,High,B,C,N\n"
+        + "2026-01-05 08:00:02,C.X,High,C,A,N\n",
+    )
+    with database.session() as session:
+        parents = {item.id: item.parent_id for item in session.scalars(select(models.Equipment))}
+    assert sum(parent is not None for parent in parents.values()) == 2
+    for start in parents:
+        steps, current = 0, parents[start]
+        while current is not None:
+            current, steps = parents[current], steps + 1
+            assert steps <= len(parents), "the hierarchy contains a loop"
+
+
+def test_only_areas_that_are_used_are_created(database: Database) -> None:
+    import_text(database, CSV)
+    with database.session() as session:
+        assert set(session.scalars(select(models.Area.name))) == {"Pumping", "Storage"}
+
+
+def test_a_data_source_name_that_is_too_long_is_refused(database: Database) -> None:
+    with pytest.raises(IngestionError, match="120 characters"):
+        import_text(database, CSV, source="x" * 121)
+    assert count(database, models.DataSource) == 0
+    import_text(database, CSV, source="y" * 120)
+    assert import_text(database, CSV, source="y" * 120).duplicate_records == 4

@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 MAX_LISTED_DUPLICATES = 1000
 """Duplicates are always counted; only this many are listed one by one per import."""
+MAX_SOURCE_NAME = 120
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,9 +177,11 @@ def _find_source(session: Session, name: str) -> DataSource | None:
 def _find_or_create_source(session: Session, name: str) -> DataSource:
     if not name.strip():
         raise IngestionError("Name the data source these records belong to.")
+    if len(name.strip()) > MAX_SOURCE_NAME:
+        raise IngestionError(f"Use a data source name of up to {MAX_SOURCE_NAME} characters.")
     source = _find_source(session, name)
     if source is None:
-        source = DataSource(name=name.strip()[:120], origin=DataOrigin.IMPORTED)
+        source = DataSource(name=name.strip(), origin=DataOrigin.IMPORTED)
         session.add(source)
         session.flush()
     elif source.origin is not DataOrigin.IMPORTED:

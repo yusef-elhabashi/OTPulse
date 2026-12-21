@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from otpulse.correlation.engine import Correlation, correlate
 from otpulse.correlation.params import CorrelationParams
 from otpulse.db.base import utc_now
+from otpulse.db.bulk import insert_returning_ids
 from otpulse.db.engine import Database
 from otpulse.db.models import (
     AnalysisRun,
@@ -256,9 +257,8 @@ def _upsert(
     if changed:
         session.execute(update(model), changed)
     new = [row for row in rows if row["fingerprint"] not in stored]
-    if new:
-        ids = session.scalars(insert(model).returning(model.id, sort_by_parameter_order=True), new)
-        stored.update(zip((row["fingerprint"] for row in new), ids, strict=True))
+    ids = insert_returning_ids(session, model, new)
+    stored.update(zip((row["fingerprint"] for row in new), ids, strict=True))
     return {fingerprint: stored[fingerprint] for fingerprint in wanted}
 
 

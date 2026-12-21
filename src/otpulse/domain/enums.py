@@ -63,6 +63,18 @@ class AlarmState(StrEnum):
         }[self]
 
     @property
+    def short_label(self) -> str:
+        """For narrow table columns."""
+        return {
+            "NORMAL": "Normal",
+            "ACTIVE_UNACK": "Active, unack",
+            "ACTIVE_ACK": "Active, ack",
+            "CLEARED_UNACK": "Cleared, unack",
+            "CLEARED_ACK": "Cleared, ack",
+            "ENDED_UNKNOWN": "Ended, no clear",
+        }[self]
+
+    @property
     def is_active(self) -> bool:
         return self in (AlarmState.ACTIVE_UNACK, AlarmState.ACTIVE_ACK)
 

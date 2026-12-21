@@ -1,0 +1,67 @@
+Timestamp,Tag,Condition,Equipment,Equipment Name,Equipment Type,Parent Equipment,Area,Priority,State,Description,Value,Limit,Engineering Unit,Operator,Data Origin
+2026-01-05T00:15:29.040Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACTIVE,Distribution flow low,157.79,160.0,m³/h,,SIMULATED
+2026-01-05T00:17:04.138Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACKNOWLEDGED,Distribution flow low,154.33,160.0,m³/h,operator-b,SIMULATED
+2026-01-05T00:32:10.629Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,CLEARED,Distribution flow low,167.13,160.0,m³/h,,SIMULATED
+2026-01-05T01:31:09.217Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,ACTIVE,Position deviation,5.07,5.0,%,,SIMULATED
+2026-01-05T01:31:33.639Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACTIVE,Intake flow low,172.43,180.0,m³/h,,SIMULATED
+2026-01-05T01:32:03.536Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.78,0.8,bar,,SIMULATED
+2026-01-05T01:32:57.802Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACTIVE,Intake flow very low,117.69,120.0,m³/h,,SIMULATED
+2026-01-05T01:34:20.897Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACKNOWLEDGED,Intake flow low,173.71,180.0,m³/h,operator-c,SIMULATED
+2026-01-05T01:35:33.720Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,ACKNOWLEDGED,Position deviation,5.13,5.0,%,operator-c,SIMULATED
+2026-01-05T01:36:13.243Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACKNOWLEDGED,Intake flow very low,116.42,120.0,m³/h,operator-c,SIMULATED
+2026-01-05T01:36:23.325Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACTIVE,Distribution flow low,152.67,160.0,m³/h,,SIMULATED
+2026-01-05T01:37:45.006Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.77,0.8,bar,operator-b,SIMULATED
+2026-01-05T01:39:18.268Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,ACKNOWLEDGED,Distribution flow low,155.71,160.0,m³/h,operator-b,SIMULATED
+2026-01-05T01:39:55.243Z,FT-401.PV,LO,FT-401,Distribution flow,Flow sensor,,Distribution,Medium,CLEARED,Distribution flow low,168.5,160.0,m³/h,,SIMULATED
+2026-01-05T01:42:26.898Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,CLEARED,Intake flow very low,123.84,120.0,m³/h,,SIMULATED
+2026-01-05T01:46:51.725Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.84,0.8,bar,,SIMULATED
+2026-01-05T01:49:43.299Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,CLEARED,Position deviation,4.71,5.0,%,,SIMULATED
+2026-01-05T01:50:50.909Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,CLEARED,Intake flow low,185.49,180.0,m³/h,,SIMULATED
+2026-01-05T02:50:28.029Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,ACTIVE,Position deviation,5.15,5.0,%,,SIMULATED
+2026-01-05T02:53:08.342Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,ACKNOWLEDGED,Position deviation,5.25,5.0,%,operator-c,SIMULATED
+2026-01-05T02:59:28.970Z,V-201.POS,DEV,V-201,Cooling water valve,Valve,,Treatment,Medium,CLEARED,Position deviation,4.96,5.0,%,,SIMULATED
+2026-01-05T03:09:39.160Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,ACTIVE,Position deviation,5.03,5.0,%,,SIMULATED
+2026-01-05T03:10:04.835Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACTIVE,Intake flow low,176.23,180.0,m³/h,,SIMULATED
+2026-01-05T03:10:39.647Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.78,0.8,bar,,SIMULATED
+2026-01-05T03:11:09.803Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACTIVE,Intake flow very low,115.51,120.0,m³/h,,SIMULATED
+2026-01-05T03:11:51.244Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,ACKNOWLEDGED,Position deviation,5.18,5.0,%,operator-b,SIMULATED
+2026-01-05T03:12:05.860Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACKNOWLEDGED,Intake flow very low,116.55,120.0,m³/h,operator-b,SIMULATED
+2026-01-05T03:13:13.917Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.77,0.8,bar,operator-c,SIMULATED
+2026-01-05T03:14:10.004Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACKNOWLEDGED,Intake flow low,177.08,180.0,m³/h,operator-b,SIMULATED
+2026-01-05T03:21:06.065Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,CLEARED,Intake flow very low,122.05,120.0,m³/h,,SIMULATED
+2026-01-05T03:24:17.179Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.82,0.8,bar,,SIMULATED
+2026-01-05T03:25:32.682Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,CLEARED,Intake flow low,186.39,180.0,m³/h,,SIMULATED
+2026-01-05T03:26:37.319Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,CLEARED,Position deviation,4.75,5.0,%,,SIMULATED
+2026-01-05T03:28:56.813Z,P-401.VIB,HI,P-401,Distribution pump A,Pump,,Distribution,Medium,ACTIVE,Vibration high,4.7,4.5,mm/s,,SIMULATED
+2026-01-05T03:31:40.953Z,P-401.VIB,HI,P-401,Distribution pump A,Pump,,Distribution,Medium,CLEARED,Vibration high,4.25,4.5,mm/s,,SIMULATED
+2026-01-05T03:32:32.220Z,P-401.VIB,HI,P-401,Distribution pump A,Pump,,Distribution,Medium,ACKNOWLEDGED,Vibration high,4.68,4.5,mm/s,operator-a,SIMULATED
+2026-01-05T03:44:42.243Z,T-302.LVL,LO,T-302,Clear water tank B,Tank,,Storage,High,ACTIVE,Level low,19.69,20.0,%,,SIMULATED
+2026-01-05T03:46:29.915Z,T-302.LVL,LO,T-302,Clear water tank B,Tank,,Storage,High,ACKNOWLEDGED,Level low,18.92,20.0,%,operator-b,SIMULATED
+2026-01-05T03:54:43.422Z,PT-401.PV,LO,PT-401,Distribution header pressure,Pressure sensor,,Distribution,Medium,ACTIVE,Header pressure low,3.94,4.0,bar,,SIMULATED
+2026-01-05T03:54:50.920Z,FT-401.SIG,FAULT,FT-401,Distribution flow,Flow sensor,,Distribution,Low,ACTIVE,Distribution flow signal fault,,,,,SIMULATED
+2026-01-05T03:57:20.895Z,T-302.LVL,LO,T-302,Clear water tank B,Tank,,Storage,High,CLEARED,Level low,20.48,20.0,%,,SIMULATED
+2026-01-05T03:57:23.125Z,FT-401.SIG,FAULT,FT-401,Distribution flow,Flow sensor,,Distribution,Low,CLEARED,Distribution flow signal fault,,,,,SIMULATED
+2026-01-05T03:57:31.786Z,PT-401.PV,LO,PT-401,Distribution header pressure,Pressure sensor,,Distribution,Medium,ACKNOWLEDGED,Header pressure low,3.91,4.0,bar,operator-a,SIMULATED
+2026-01-05T04:02:00.446Z,FT-401.SIG,FAULT,FT-401,Distribution flow,Flow sensor,,Distribution,Low,ACKNOWLEDGED,Distribution flow signal fault,,,,operator-c,SIMULATED
+2026-01-05T04:07:37.900Z,PT-401.PV,LO,PT-401,Distribution header pressure,Pressure sensor,,Distribution,Medium,CLEARED,Header pressure low,4.17,4.0,bar,,SIMULATED
+2026-01-05T04:52:35.556Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,ACTIVE,Position deviation,5.11,5.0,%,,SIMULATED
+2026-01-05T04:52:58.267Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACTIVE,Intake flow low,174.04,180.0,m³/h,,SIMULATED
+2026-01-05T04:53:40.515Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACTIVE,Suction pressure low,0.79,0.8,bar,,SIMULATED
+2026-01-05T04:54:16.135Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACTIVE,Intake flow very low,118.53,120.0,m³/h,,SIMULATED
+2026-01-05T04:55:51.267Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,ACKNOWLEDGED,Intake flow very low,114.42,120.0,m³/h,operator-c,SIMULATED
+2026-01-05T04:56:14.305Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,ACKNOWLEDGED,Intake flow low,171.59,180.0,m³/h,operator-c,SIMULATED
+2026-01-05T04:56:21.600Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,ACKNOWLEDGED,Position deviation,5.25,5.0,%,operator-c,SIMULATED
+2026-01-05T04:58:08.504Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,ACKNOWLEDGED,Suction pressure low,0.78,0.8,bar,operator-b,SIMULATED
+2026-01-05T05:03:38.156Z,FT-101.PV,LOLO,FT-101,Intake flow,Flow sensor,,Intake,High,CLEARED,Intake flow very low,121.95,120.0,m³/h,,SIMULATED
+2026-01-05T05:08:18.625Z,P-101.SUCT,LO,P-101,Intake pump A,Pump,,Intake,Medium,CLEARED,Suction pressure low,0.82,0.8,bar,,SIMULATED
+2026-01-05T05:10:10.097Z,FT-101.PV,LO,FT-101,Intake flow,Flow sensor,,Intake,Medium,CLEARED,Intake flow low,185.2,180.0,m³/h,,SIMULATED
+2026-01-05T05:16:27.884Z,V-101.POS,DEV,V-101,Intake valve,Valve,,Intake,Medium,CLEARED,Position deviation,4.78,5.0,%,,SIMULATED
+2026-01-05T05:17:39.632Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACTIVE,Reaction temperature high,68.0,65.0,°C,,SIMULATED
+2026-01-05T05:20:09.735Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,ACKNOWLEDGED,Reaction temperature high,67.69,65.0,°C,operator-a,SIMULATED
+2026-01-05T05:20:47.216Z,TT-201.PV,HI,TT-201,Reaction tank temperature,Temperature sensor,T-201,Treatment,High,CLEARED,Reaction temperature high,62.4,65.0,°C,,SIMULATED
+2026-01-05T05:24:34.764Z,P-102.VIB,HI,P-102,Intake pump B,Pump,,Intake,Medium,ACTIVE,Vibration high,4.67,4.5,mm/s,,SIMULATED
+2026-01-05T05:27:44.441Z,P-102.VIB,HI,P-102,Intake pump B,Pump,,Intake,Medium,ACKNOWLEDGED,Vibration high,4.61,4.5,mm/s,operator-b,SIMULATED
+2026-01-05T05:32:32.993Z,P-102.VIB,HI,P-102,Intake pump B,Pump,,Intake,Medium,CLEARED,Vibration high,4.26,4.5,mm/s,,SIMULATED
+2026-01-05T06:03:13.782Z,T-201.LVL,LO,T-201,Reaction tank,Tank,,Treatment,High,ACTIVE,Level low,19.8,20.0,%,,SIMULATED
+2026-01-05T06:04:46.182Z,T-201.LVL,LO,T-201,Reaction tank,Tank,,Treatment,High,ACKNOWLEDGED,Level low,19.71,20.0,%,operator-c,SIMULATED
+2026-01-05T06:13:35.086Z,T-201.LVL,LO,T-201,Reaction tank,Tank,,Treatment,High,CLEARED,Level low,20.36,20.0,%,,SIMULATED

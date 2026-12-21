@@ -261,3 +261,49 @@ def test_a_clear_time_before_the_alarm_time_is_rejected() -> None:
     )
     assert codes(result, IssueSeverity.ERROR) == ["TIME_ORDER"]
     assert result.records == []
+
+
+def test_state_logs_with_an_acknowledge_time_keep_their_clears() -> None:
+    """A cleared row is a clear, even when the file also has an acknowledge time column."""
+    result = parse(
+        "Timestamp,Tag,Priority,State,Ack Time\n"
+        "2026-01-05 08:00:00,T1,High,ACTIVE,2026-01-05 08:01:00\n"
+        "2026-01-05 08:05:00,T1,High,CLEARED,2026-01-05 08:01:00\n"
+        "2026-01-05 09:00:00,T1,High,ACTIVE,\n"
+        "2026-01-05 09:05:00,T1,High,CLEARED,\n"
+    )
+    assert [record.action for record in result.records] == [
+        AlarmAction.ACTIVATE,
+        AlarmAction.ACKNOWLEDGE,
+        AlarmAction.CLEAR,
+        AlarmAction.ACTIVATE,
+        AlarmAction.CLEAR,
+    ]
+    assert codes(result, IssueSeverity.ERROR) == []
+    assert "STATE_WITH_ACK_TIME" in codes(result, IssueSeverity.WARNING)
+
+
+# --- numbers ------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("12.5", 12.5),
+        ("12,5", 12.5),
+        ("1,234.5", 1234.5),
+        ("1.234,5", 1234.5),
+        ("1,234,567", 1234567.0),
+        ("1.234.567", 1234567.0),
+        ("-3,25", -3.25),
+    ],
+)
+def test_decimal_and_thousands_separators(text: str, value: float) -> None:
+    result = parse(f'Timestamp,Tag,Priority,Value\n2026-01-05 08:00:00,T1,High,"{text}"\n')
+    assert result.records[0].value == value
+
+
+def test_an_ambiguous_number_is_flagged() -> None:
+    result = parse('Timestamp,Tag,Priority,Value\n2026-01-05 08:00:00,T1,High,"1,234"\n')
+    assert result.records[0].value == 1.234
+    assert "AMBIGUOUS_NUMBER" in codes(result, IssueSeverity.WARNING)

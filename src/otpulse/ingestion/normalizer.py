@@ -6,6 +6,7 @@ as a duplicate. ``total_rows == accepted_rows + rejected_rows + duplicate_rows``
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -34,6 +35,21 @@ EARLIEST_PLAUSIBLE = datetime(1990, 1, 1, tzinfo=UTC)
 
 _TIME_FIELDS = ("timestamp", "acknowledged_at", "cleared_at")
 _NUMBER_FIELDS = ("value", "setpoint")
+
+
+_AMBIGUOUS_NUMBER = re.compile(r"[+-]?[1-9]\d{0,2},\d{3}")
+"""Such as 1,234: a decimal comma in one country, a thousands separator in another."""
+
+
+def _plain_number(text: str) -> str:
+    """Remove thousands separators. With both signs present, the last one is the decimal."""
+    if "," in text and "." in text:
+        thousands, decimal = (",", ".") if text.rfind(".") > text.rfind(",") else (".", ",")
+        return text.replace(thousands, "").replace(decimal, ".")
+    for sign in (",", "."):
+        if text.count(sign) > 1:
+            return text.replace(sign, "")
+    return text.replace(",", ".")
 
 
 class ImportOptions(BaseModel):
@@ -114,6 +130,8 @@ class _Normalizer:
         self.priorities = {**PRIORITY_SYNONYMS, **options.priority_map}
         self.states = {**STATE_SYNONYMS, **options.state_map}
         self.result = NormalizedImport(total_rows=len(table.rows))
+        self.state_log = "state" in mapping and "cleared_at" not in mapping
+        """Each row is one state change, rather than one alarm with all its times."""
         self.numeric_priority_rows = 0
         self.seen: set[str] = set()
         self.latest_plausible = datetime.now(UTC) + timedelta(days=1)
@@ -145,6 +163,14 @@ class _Normalizer:
             }
             self._convert(usable[position], moments, sequence * 3)
 
+        if self.state_log and "acknowledged_at" in self.mapping:
+            self._note(
+                "STATE_WITH_ACK_TIME",
+                "Every row was read as one state change, and acknowledge times were taken from "
+                "the active rows only. If the file has one row per alarm, leave the state column "
+                "unmapped.",
+                "acknowledged_at",
+            )
         if self.numeric_priority_rows:
             self._note(
                 "NUMERIC_PRIORITY",
@@ -218,7 +244,11 @@ class _Normalizer:
             if (problem := self._check_time(row, name, moment)) is not None
         ]
         activated = moments["timestamp"]
-        if not problems and activated is not None:
+        action_problems: list[tuple[str, str | None, str]] = []
+        action = self._action(row, action_problems)
+        # In a log of state changes, only the activating row can carry later times.
+        activating = action is AlarmAction.ACTIVATE
+        if not problems and activated is not None and activating:
             for name in ("acknowledged_at", "cleared_at"):
                 later = moments.get(name)
                 if later is not None and later < activated:
@@ -228,15 +258,15 @@ class _Normalizer:
         if not self._text(row, "tag"):
             problems.append(("MISSING_TAG", "tag", "No alarm tag."))
         priority = self._priority(row, problems)
-        action = self._action(row, problems)
+        problems += action_problems
         if problems or priority is None or action is None or activated is None:
             self._reject(row, problems)
             return
 
         common = self._common_fields(row, priority)
         steps: list[tuple[AlarmAction, datetime]]
-        one_row_per_alarm = "acknowledged_at" in moments or "cleared_at" in moments
-        if one_row_per_alarm:
+        has_later_times = "acknowledged_at" in moments or "cleared_at" in moments
+        if has_later_times and activating:
             common["occurrence_at"] = activated
             steps = [(AlarmAction.ACTIVATE, activated)]
             acknowledged, cleared = moments.get("acknowledged_at"), moments.get("cleared_at")
@@ -247,10 +277,15 @@ class _Normalizer:
         else:
             steps = [(action, activated)]
 
+        # An activation that starts the next state change must end an open occurrence normally.
+        unlinked = {"occurrence_at": None}
         try:
             records = [
                 CanonicalRecord(
-                    occurred_at=moment, action=step, sequence=sequence + offset, **common
+                    occurred_at=moment,
+                    action=step,
+                    sequence=sequence + offset,
+                    **(common | unlinked if self.state_log and not offset else common),
                 )
                 for offset, (step, moment) in enumerate(steps)
             ]
@@ -360,8 +395,13 @@ class _Normalizer:
     def _number(self, row: SourceRow, name: str, text: str) -> float | None:
         if not text:
             return None
+        if _AMBIGUOUS_NUMBER.fullmatch(text):
+            self._warn(
+                row, "AMBIGUOUS_NUMBER", name,
+                f'{FIELD_BY_NAME[name].label} "{text[:60]}" was read with a decimal comma.',
+            )  # fmt: skip
         try:
-            return float(text.replace(",", ".") if "." not in text else text.replace(",", ""))
+            return float(_plain_number(text))
         except ValueError:
             self._warn(
                 row, "NOT_A_NUMBER", name,

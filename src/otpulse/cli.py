@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from otpulse.application import Application
-from otpulse.config import AppConfig
+from otpulse.config import DEFAULT_PORT, AppConfig
 from otpulse.db.backup import restore_database
 from otpulse.domain.records import CanonicalRecord
 from otpulse.errors import OTPulseError
@@ -20,7 +20,16 @@ from otpulse.security.permissions import LOCAL_OPERATOR
 from otpulse.simulator.scenarios import SCENARIOS, get_scenario
 from otpulse.version import __version__
 
-DEFAULT_PORT = 8501
+
+def _moment(text: str) -> datetime:
+    """An ISO 8601 time given on the command line; without an offset it is UTC."""
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a date and time such as 2026-01-05T06:00:00"
+        ) from None
+    return moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,7 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
     sample.add_argument("scenario", choices=sorted(SCENARIOS))
     sample.add_argument("output", type=Path)
     sample.add_argument("--seed", type=int, default=42)
-    sample.add_argument("--start", default="2026-01-05T00:00:00", help="plant start time, UTC")
+    sample.add_argument(
+        "--start", type=_moment, default="2026-01-05T00:00:00", help="plant start time, UTC"
+    )
 
     commands.add_parser("backup", help="back up the database")
     restore = commands.add_parser("restore", help="replace the database with a backup")
@@ -70,7 +81,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _dispatch(arguments: argparse.Namespace) -> int:
     if arguments.command == "run":
-        return _run_dashboard(arguments.port, not arguments.no_browser)
+        from otpulse.ui.server import run  # the web stack is needed by this command only
+
+        return run(arguments.port, not arguments.no_browser)
     if arguments.command == "sample":
         return _write_sample(arguments)
     config = AppConfig()
@@ -135,7 +148,7 @@ def _import_file(application: Application, arguments: argparse.Namespace) -> int
 SAMPLE_COLUMNS = (
     "Timestamp", "Tag", "Condition", "Equipment", "Equipment Name", "Equipment Type",
     "Parent Equipment", "Area", "Priority", "State", "Description", "Value", "Limit",
-    "Engineering Unit", "Operator",
+    "Engineering Unit", "Operator", "Data Origin",
 )  # fmt: skip
 
 
@@ -157,13 +170,12 @@ def sample_row(record: CanonicalRecord) -> list[object]:
         record.setpoint,
         record.unit,
         record.operator,
+        "SIMULATED",  # so that the file says what it is, wherever it ends up
     ]
 
 
 def _write_sample(arguments: argparse.Namespace) -> int:
-    start = datetime.fromisoformat(arguments.start)
-    start = start.replace(tzinfo=UTC) if start.tzinfo is None else start
-    records = get_scenario(arguments.scenario).generate(arguments.seed, start)
+    records = get_scenario(arguments.scenario).generate(arguments.seed, arguments.start)
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     with arguments.output.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
@@ -171,20 +183,3 @@ def _write_sample(arguments: argparse.Namespace) -> int:
         writer.writerows(sample_row(record) for record in records)
     print(f"{len(records):,} simulated records written to {arguments.output}")
     return 0
-
-
-def _run_dashboard(port: int, open_browser: bool) -> int:
-    """Start Streamlit bound to this computer only, without usage statistics."""
-    from streamlit.web import cli as streamlit_cli
-
-    script = Path(__file__).parent / "ui" / "main.py"
-    sys.argv = [
-        "streamlit", "run", str(script),
-        "--server.address", "127.0.0.1",
-        "--server.port", str(port),
-        "--server.headless", "false" if open_browser else "true",
-        "--server.maxUploadSize", str(AppConfig().max_upload_mb),
-        "--browser.gatherUsageStats", "false",
-        "--client.toolbarMode", "minimal",
-    ]  # fmt: skip
-    return streamlit_cli.main() or 0

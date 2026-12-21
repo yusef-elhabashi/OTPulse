@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -158,6 +159,34 @@ def test_equipment_registry_edits(app: Application) -> None:
         )
 
 
+def test_a_loop_in_stored_parents_cannot_freeze_an_edit(app: Application) -> None:
+    """Databases written by earlier versions may contain such a loop."""
+    job = import_sample(app)
+    with app.database.session() as session:
+        first = session.scalars(select(models.Equipment)).one()
+        second, third = (
+            models.Equipment(data_source_id=first.data_source_id, area_id=first.area_id, tag=tag)
+            for tag in ("LOOP-1", "LOOP-2")
+        )
+        session.add_all([second, third])
+        session.flush()
+        second.parent_id, third.parent_id = third.id, second.id
+        item_id, parent_id = first.id, second.id
+
+    def edit() -> None:
+        app.update_equipment(
+            ENGINEER, item_id, name="A", equipment_type=EquipmentType.PUMP, area_name="North",
+            parent_id=parent_id,
+        )  # fmt: skip
+
+    worker = threading.Thread(target=edit, daemon=True)
+    worker.start()
+    worker.join(10)
+    assert not worker.is_alive(), "the edit never finished"
+    edited = {item.id: item for item in app.equipment(job.data_source_id)}
+    assert edited[item_id].parent_id == parent_id
+
+
 def test_rules_can_be_edited_and_deleted(app: Application) -> None:
     rule = app.rules()[0]
     rule.threshold = 7
@@ -221,6 +250,17 @@ def test_sample_files_can_be_imported_from_the_command_line(
     assert "0 rows rejected, 0 duplicates" in capsys.readouterr().out
     (source,) = sources(home)
     assert (source.name, source.origin) == ("CLI plant", DataOrigin.IMPORTED)
+
+
+def test_a_start_time_that_cannot_be_read_is_explained(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "sample.csv"
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["sample", "normal", str(target), "--start", "yesterday"])
+    assert stopped.value.code == 2
+    assert "'yesterday' is not a date and time" in capsys.readouterr().err
+    assert not target.exists()
 
 
 def test_backup_and_restore(home: Path, capsys: pytest.CaptureFixture[str]) -> None:

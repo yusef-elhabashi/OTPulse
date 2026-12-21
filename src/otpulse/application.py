@@ -351,9 +351,11 @@ class Application:
             if len(name.strip()) > 200:
                 raise InputError("Enter a name of up to 200 characters.")
             ancestor = parent_id
-            while ancestor is not None:
+            seen: set[int] = set()
+            while ancestor is not None and ancestor not in seen:
                 if ancestor == item.id:
                     raise InputError("Equipment cannot be part of itself.")
+                seen.add(ancestor)
                 parent = session.get(Equipment, ancestor)
                 if parent is None or parent.data_source_id != item.data_source_id:
                     raise InputError("Choose parent equipment from the same data source.")

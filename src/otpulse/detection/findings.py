@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import hashlib
-from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -63,19 +63,35 @@ class Episode:
     peak: int
 
 
-def find_episodes(times: Sequence[datetime], window: timedelta, count: int) -> list[Episode]:
+def find_episodes(
+    times: Sequence[datetime],
+    window: timedelta,
+    count: int,
+    *,
+    kinds: Sequence[Hashable] | None = None,
+    min_kinds: int = 1,
+) -> list[Episode]:
     """Find every stretch where ``count`` or more ``times`` fall within ``window``.
 
-    ``times`` must be ascending. The window includes both ends. Overlapping qualifying
-    windows merge into one episode, whose trigger is the item that first reached ``count``.
+    ``times`` must be ascending. The window includes both ends. With ``kinds``, one per time,
+    the same window must also hold at least ``min_kinds`` different ones. Overlapping
+    qualifying windows merge into one episode, whose trigger is the item that completed the
+    first of them.
     """
     episodes: list[Episode] = []
     start = 0
+    inside: Counter[Hashable] = Counter()
     for index, moment in enumerate(times):
+        if kinds is not None:
+            inside[kinds[index]] += 1
         while moment - times[start] > window:
+            if kinds is not None:
+                inside[kinds[start]] -= 1
+                if not inside[kinds[start]]:
+                    del inside[kinds[start]]
             start += 1
         size = index - start + 1
-        if size < count:
+        if size < count or (kinds is not None and len(inside) < min_kinds):
             continue
         if episodes and start <= episodes[-1].last:
             previous = episodes[-1]
