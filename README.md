@@ -1,50 +1,54 @@
 # OTPulse
 
-**Industrial SCADA alarm intelligence and analytics.** OTPulse reads alarm logs from a SCADA system, finds alarm floods, chattering, standing and other problem patterns, links related events, and shows the evidence behind every result. It runs on one Windows computer and needs no cloud service.
+Alarm log analytics for SCADA systems. Give it an export from an alarm system and it shows which alarms deserve attention, which ones are noise, and which ones keep arriving together.
 
+Everything stays on one Windows computer: no cloud service, no connection to the plant. OTPulse reads logs. It never writes to a plant, sends a command or suppresses an alarm.
 
-## What it does
+## What a session leaves you with
 
-| Area | Functions |
+- **Findings with their evidence.** Each detected pattern stores the alarms behind it and the thresholds it was judged by, so a finding still explains itself after you change the settings later.
+- **Correlation groups.** Alarms that share equipment, area, time or a recurring order are grouped, with root-cause candidates marked as hints. Correlation says which alarms belong together, not why.
+- **Performance figures.** Alarm counts and rates, equipment rankings, trends and comparisons between periods, computed once and reused by both the dashboard and the reports.
+- **Exports.** PDF, Excel and CSV that repeat the dashboard's own calculations instead of re-deriving them.
+
+## A session, step by step
+
+1. **Import.** CSV, Excel or JSON, with column mapping and a preview. Rejected rows are listed with the reason; duplicates are skipped rather than counted twice.
+2. **Detect.** The detection layer evaluates the imported period against the pattern rules below and against any threshold rules you defined.
+3. **Correlate.** Related events are grouped and ordered, so a sequence reads as one story instead of a wall of rows.
+4. **Report.** The same figures, exported.
+
+## The patterns it looks for
+
+| Pattern | Default rule |
 |---|---|
-| Import | CSV, Excel and JSON logs; column mapping; preview with rejected rows and reasons; duplicates are skipped |
-| Alarm Center | Search, filters, full history of every alarm event, CSV export |
-| Detection | Floods, chattering, standing, repeated and burst patterns, and your own threshold rules |
-| Correlation | Related alarms by time, equipment, area and recurring order; potential root cause candidates |
-| Analytics | Alarm performance figures, trends, equipment ranking, comparison of periods |
-| Reports | PDF, Excel and CSV from the same calculations as the dashboard |
-| Simulator | Ten repeatable scenarios of a fictional water treatment plant, always labelled as simulated |
-| Security | Local accounts with three roles, Argon2id password hashes, audit trail, no default account |
+| Alarm flood | 10 alarms activating within 10 minutes; ends when the window holds fewer than 5 |
+| Chattering | 3 activations of one alarm within 60 seconds, each with a recorded clear between them |
+| Standing | One event active for 24 hours or longer; alarms still open are judged at the end of the data |
+| Repeated | 5 occurrences of one alarm within 60 minutes |
+| Burst | 6 activations of at least 4 different alarms in the same 60 second window |
+| Threshold | A limit you set on count, alarms active at once, duration or acknowledgement time |
 
-OTPulse only analyses. It never writes to a plant, sends commands or suppresses alarms. A correlation is a hint about where to look, not a confirmed cause. Its figures do not establish conformity with ISA-18.2 or IEC 62682.
+Windows include both ends, and overlapping windows that meet the same rule merge into a single finding. Floods can be evaluated per area. A finding's severity is the most urgent priority among its alarms.
 
-## Install and start on Windows 11
+## First run on Windows 11
 
-You need [Python 3.12](https://www.python.org/downloads/) and an internet connection for the first installation.
-
-1. Copy or clone this folder to your computer.
-2. Open the folder in PowerShell and install. This creates a `.venv` folder here and changes no global Python packages.
+You need Python 3.12 and an internet connection for the first installation.
 
 ```powershell
 .\install.cmd
-```
-
-3. Start OTPulse. The dashboard opens in your browser at <http://localhost:8501>.
-
-```powershell
 .\start-otpulse.cmd
 ```
 
-4. On the first start, create the administrator account. There is no default account.
-5. Select **Simulate a plant week**, or import a file from `sample_data`.
-
-Press `Ctrl+C` in the console window to stop. Your data stays in `data\otpulse.db`.
+The dashboard opens at <http://localhost:8501>. On the first start you create the administrator account: there is no default account and no default password. Then either select **Simulate a plant week**, or import a file from `sample_data`. Your data stays in `data\otpulse.db`.
 
 If the port is taken, choose another one:
 
 ```powershell
 .\start-otpulse.cmd --port 8511
 ```
+
+Accounts have three roles: administrator, engineer and viewer. Passwords are stored as Argon2id hashes, and a role change, a password change or a deactivation ends that account's sessions at once.
 
 ## Command line
 
@@ -60,17 +64,22 @@ Run these in the project folder.
 
 Commands that work directly on the database are for the person who administers this computer. They do not ask for an OTPulse password.
 
+## What it does not claim
+
+- It does not establish conformity with ISA-18.2 or IEC 62682. The figures help you judge an alarm system; they do not certify it.
+- A correlation is a hint about where to look, not a confirmed cause.
+- The ten plant scenarios are simulated, and they are labelled as simulated wherever they appear.
+
 ## Documentation
 
 | Document | Content |
 |---|---|
 | [Project overview](docs/PROJECT_OVERVIEW.md) | Purpose, architecture, algorithms, limits |
-| [Demonstration guide](docs/DEMONSTRATION_GUIDE.md) | A guided tour and how to rebuild the videos |
 | [Detection logic](docs/DETECTION_LOGIC.md) | Every rule, threshold and formula |
+| [Demonstration guide](docs/DEMONSTRATION_GUIDE.md) | A guided tour and how to rebuild the videos |
 | [Security](docs/SECURITY.md) | Accounts, roles, data protection |
 | [Scenario results](docs/SCENARIO_RESULTS.md) | Expected and detected results of all scenarios |
 | [Audit report](docs/FINAL_AUDIT_REPORT.md) | Defects found and fixed |
-| [Contributing](CONTRIBUTING.md) | Development setup and rules |
 
 ## License
 
