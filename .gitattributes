@@ -6,3 +6,4 @@
 *.xlsx binary
 *.pdf binary
 *.mp4 binary
+*.csv text eol=crlf
