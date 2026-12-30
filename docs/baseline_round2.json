@@ -1,0 +1,607 @@
+{
+ "what": "Simulated scenarios, seed 42, default settings.",
+ "scenarios": {
+  "SC-01": {
+   "scenario": "normal",
+   "detections": 0,
+   "detections_by_type": {},
+   "correlations_by_method": {
+    "EQUIPMENT": 2,
+    "AREA": 0,
+    "TIME": 0,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [],
+   "findings": []
+  },
+  "SC-02": {
+   "scenario": "pump_failure",
+   "detections": 1,
+   "detections_by_type": {
+    "BURST": 1
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 6,
+    "AREA": 1,
+    "TIME": 0,
+    "SEQUENCE": 1
+   },
+   "candidates": 1,
+   "incident_rank": 1,
+   "first_named_alarm": "P-101.SUCT LO",
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [
+    {
+     "rank": 1,
+     "strength": 0.854,
+     "start": "2026-01-05T06:30:00+00:00",
+     "alarms": [
+      "P-101.SUCT LO",
+      "P-101.VIB HI",
+      "P-101.VIB HIHI",
+      "M-101.CURR HI",
+      "P-101.RUN TRIP"
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "BURST",
+     "7 alarms in Intake",
+     "2026-01-05T06:30:00+00:00",
+     "2026-01-05T06:31:07.171000+00:00"
+    ]
+   ]
+  },
+  "SC-03": {
+   "scenario": "motor_overload",
+   "detections": 1,
+   "detections_by_type": {
+    "THRESHOLD": 1
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 1,
+    "AREA": 1,
+    "TIME": 1,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [],
+   "findings": [
+    [
+     "THRESHOLD",
+     "Critical alarms in quick succession",
+     "2026-01-05T03:02:58.502000+00:00",
+     "2026-01-05T03:03:55.869000+00:00"
+    ]
+   ]
+  },
+  "SC-04": {
+   "scenario": "alarm_flood",
+   "detections": 7,
+   "detections_by_type": {
+    "ALARM_FLOOD": 1,
+    "BURST": 1,
+    "THRESHOLD": 5
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 12,
+    "AREA": 7,
+    "TIME": 4,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [
+    "T-301.LVL LO"
+   ],
+   "flood_first_out": [
+    "T-301.LVL LO"
+   ],
+   "candidate_list": [],
+   "findings": [
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-05T04:00:03.948000+00:00",
+     "2026-01-05T04:12:00+00:00"
+    ],
+    [
+     "BURST",
+     "26 alarms across 4 areas",
+     "2026-01-05T04:00:03.948000+00:00",
+     "2026-01-05T04:03:27.942000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Critical alarms in quick succession",
+     "2026-01-05T04:00:34.260000+00:00",
+     "2026-01-05T04:12:00+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: T-301.LVL HIHI",
+     "2026-01-05T04:00:34.260000+00:00",
+     "2026-01-05T04:10:34.260000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: M-102.OVLD TRIP",
+     "2026-01-05T04:02:08.005000+00:00",
+     "2026-01-05T04:12:08.005000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: P-102.RUN TRIP",
+     "2026-01-05T04:06:23.062000+00:00",
+     "2026-01-05T04:16:23.062000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: M-102.WIND HIHI",
+     "2026-01-05T04:08:38.322000+00:00",
+     "2026-01-05T04:18:38.322000+00:00"
+    ]
+   ]
+  },
+  "SC-05": {
+   "scenario": "chattering",
+   "detections": 4,
+   "detections_by_type": {
+    "ALARM_FLOOD": 2,
+    "CHATTERING": 2
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 0,
+    "AREA": 0,
+    "TIME": 0,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [
+    "T-301.LVL HI",
+    "P-101.VIB HI"
+   ],
+   "flood_first_out": [
+    null,
+    "P-101.VIB HI"
+   ],
+   "candidate_list": [],
+   "findings": [
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-05T02:00:00+00:00",
+     "2026-01-05T02:07:52.624000+00:00"
+    ],
+    [
+     "CHATTERING",
+     "T-301.LVL HI",
+     "2026-01-05T02:00:00+00:00",
+     "2026-01-05T02:07:52.624000+00:00"
+    ],
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-05T05:00:00+00:00",
+     "2026-01-05T05:10:01.901000+00:00"
+    ],
+    [
+     "CHATTERING",
+     "T-301.LVL HI",
+     "2026-01-05T05:00:00+00:00",
+     "2026-01-05T05:02:58.657000+00:00"
+    ]
+   ]
+  },
+  "SC-06": {
+   "scenario": "high_temperature",
+   "detections": 1,
+   "detections_by_type": {
+    "REPEATED": 1
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 2,
+    "AREA": 1,
+    "TIME": 0,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [],
+   "findings": [
+    [
+     "REPEATED",
+     "TT-201.PV HI",
+     "2026-01-05T03:30:00+00:00",
+     "2026-01-05T04:11:28.112000+00:00"
+    ]
+   ]
+  },
+  "SC-07": {
+   "scenario": "low_flow",
+   "detections": 0,
+   "detections_by_type": {},
+   "correlations_by_method": {
+    "EQUIPMENT": 3,
+    "AREA": 3,
+    "TIME": 1,
+    "SEQUENCE": 1
+   },
+   "candidates": 3,
+   "incident_rank": 1,
+   "first_named_alarm": "V-101.POS DEV",
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [
+    {
+     "rank": 1,
+     "strength": 0.749,
+     "start": "2026-01-05T03:09:39.160000+00:00",
+     "alarms": [
+      "V-101.POS DEV",
+      "FT-101.PV LO",
+      "P-101.SUCT LO",
+      "FT-101.PV LOLO"
+     ]
+    },
+    {
+     "rank": 2,
+     "strength": 0.738,
+     "start": "2026-01-05T04:52:35.556000+00:00",
+     "alarms": [
+      "V-101.POS DEV",
+      "FT-101.PV LO",
+      "P-101.SUCT LO",
+      "FT-101.PV LOLO"
+     ]
+    },
+    {
+     "rank": 3,
+     "strength": 0.729,
+     "start": "2026-01-05T01:31:09.217000+00:00",
+     "alarms": [
+      "V-101.POS DEV",
+      "FT-101.PV LO",
+      "P-101.SUCT LO",
+      "FT-101.PV LOLO"
+     ]
+    }
+   ],
+   "findings": []
+  },
+  "SC-08": {
+   "scenario": "standing",
+   "detections": 2,
+   "detections_by_type": {
+    "STANDING": 2
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 0,
+    "AREA": 0,
+    "TIME": 0,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [],
+   "findings": [
+    [
+     "STANDING",
+     "P-402.SEAL LEAK",
+     "2026-01-05T02:00:00+00:00",
+     "2026-01-06T10:09:42.966000+00:00"
+    ],
+    [
+     "STANDING",
+     "V-301.POS DEV",
+     "2026-01-05T05:00:00+00:00",
+     "2026-01-06T07:00:00+00:00"
+    ]
+   ]
+  },
+  "SC-09": {
+   "scenario": "related_events",
+   "detections": 3,
+   "detections_by_type": {
+    "ALARM_FLOOD": 1,
+    "BURST": 1,
+    "THRESHOLD": 1
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 7,
+    "AREA": 3,
+    "TIME": 1,
+    "SEQUENCE": 1
+   },
+   "candidates": 1,
+   "incident_rank": 1,
+   "first_named_alarm": "P-101.SUCT LO",
+   "flood_first_listed": [
+    "P-101.SUCT LO"
+   ],
+   "flood_first_out": [
+    "P-101.SUCT LO"
+   ],
+   "candidate_list": [
+    {
+     "rank": 1,
+     "strength": 0.906,
+     "start": "2026-01-05T06:00:00+00:00",
+     "alarms": [
+      "P-101.SUCT LO",
+      "P-101.VIB HI",
+      "P-101.VIB HIHI",
+      "M-101.CURR HI",
+      "P-101.RUN TRIP"
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-05T06:00:00+00:00",
+     "2026-01-05T06:03:20+00:00"
+    ],
+    [
+     "BURST",
+     "7 alarms in Intake",
+     "2026-01-05T06:00:00+00:00",
+     "2026-01-05T06:01:02.218000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Critical alarms in quick succession",
+     "2026-01-05T08:02:38.253000+00:00",
+     "2026-01-05T08:03:52.137000+00:00"
+    ]
+   ]
+  },
+  "SC-10": {
+   "scenario": "plant_week",
+   "detections": 23,
+   "detections_by_type": {
+    "ALARM_FLOOD": 4,
+    "BURST": 4,
+    "CHATTERING": 2,
+    "REPEATED": 1,
+    "STANDING": 2,
+    "THRESHOLD": 10
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 34,
+    "AREA": 14,
+    "TIME": 6,
+    "SEQUENCE": 0
+   },
+   "candidates": 1,
+   "incident_rank": 1,
+   "first_named_alarm": "P-101.SUCT LO",
+   "flood_first_listed": [
+    "V-301.POS DEV",
+    "P-102.SUCT LO",
+    "V-201.TRAVEL TMO",
+    "P-101.SUCT LO"
+   ],
+   "flood_first_out": [
+    "V-301.POS DEV",
+    "P-102.SUCT LO",
+    "V-201.TRAVEL TMO",
+    "P-101.SUCT LO"
+   ],
+   "candidate_list": [
+    {
+     "rank": 1,
+     "strength": 0.746,
+     "start": "2026-01-11T07:12:00+00:00",
+     "alarms": [
+      "P-101.SUCT LO",
+      "P-101.VIB HI",
+      "P-101.VIB HIHI",
+      "M-101.CURR HI",
+      "P-101.RUN TRIP"
+     ]
+    }
+   ],
+   "findings": [
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-07T02:24:00+00:00",
+     "2026-01-07T02:33:04.712000+00:00"
+    ],
+    [
+     "CHATTERING",
+     "T-301.LVL HI",
+     "2026-01-07T02:24:00+00:00",
+     "2026-01-07T02:32:53.664000+00:00"
+    ],
+    [
+     "STANDING",
+     "P-402.SEAL LEAK",
+     "2026-01-07T07:12:00+00:00",
+     "2026-01-11T23:53:52.792000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Critical alarms in quick succession",
+     "2026-01-08T09:38:40.663000+00:00",
+     "2026-01-08T09:39:49.677000+00:00"
+    ],
+    [
+     "STANDING",
+     "V-301.POS DEV",
+     "2026-01-08T14:24:00+00:00",
+     "2026-01-09T21:24:00+00:00"
+    ],
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-09T13:12:05.154000+00:00",
+     "2026-01-09T13:30:36.227000+00:00"
+    ],
+    [
+     "BURST",
+     "25 alarms across 3 areas",
+     "2026-01-09T13:12:05.154000+00:00",
+     "2026-01-09T13:15:34.665000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Critical alarms in quick succession",
+     "2026-01-09T13:12:25.081000+00:00",
+     "2026-01-09T13:24:00+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: M-101.WIND HIHI",
+     "2026-01-09T13:15:31.316000+00:00",
+     "2026-01-09T13:25:31.316000+00:00"
+    ],
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-10T09:36:00+00:00",
+     "2026-01-10T09:48:30.081000+00:00"
+    ],
+    [
+     "CHATTERING",
+     "PT-401.PV LO",
+     "2026-01-10T09:36:00+00:00",
+     "2026-01-10T09:39:51.860000+00:00"
+    ],
+    [
+     "REPEATED",
+     "TT-201.PV HI",
+     "2026-01-10T16:48:00+00:00",
+     "2026-01-10T17:33:00+00:00"
+    ],
+    [
+     "ALARM_FLOOD",
+     "All areas",
+     "2026-01-11T07:12:00+00:00",
+     "2026-01-11T07:31:00+00:00"
+    ],
+    [
+     "BURST",
+     "7 alarms in Intake",
+     "2026-01-11T07:12:00+00:00",
+     "2026-01-11T07:13:02.130000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Critical alarms in quick succession",
+     "2026-01-11T07:12:42.930000+00:00",
+     "2026-01-11T07:31:00+00:00"
+    ],
+    [
+     "BURST",
+     "8 alarms across 3 areas",
+     "2026-01-11T07:16:55.056000+00:00",
+     "2026-01-11T07:18:17.179000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: T-302.LVL HIHI",
+     "2026-01-11T07:16:59.849000+00:00",
+     "2026-01-11T07:26:59.849000+00:00"
+    ],
+    [
+     "BURST",
+     "6 alarms across 2 areas",
+     "2026-01-11T07:19:56.363000+00:00",
+     "2026-01-11T07:20:49.278000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: M-102.OVLD TRIP",
+     "2026-01-11T07:20:10.564000+00:00",
+     "2026-01-11T07:30:10.564000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: P-401.RUN TRIP",
+     "2026-01-11T07:20:49.278000+00:00",
+     "2026-01-11T07:30:49.278000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: M-101.OVLD TRIP",
+     "2026-01-11T07:21:26.432000+00:00",
+     "2026-01-11T07:31:26.432000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: M-402.OVLD TRIP",
+     "2026-01-11T07:21:51.121000+00:00",
+     "2026-01-11T07:31:51.121000+00:00"
+    ],
+    [
+     "THRESHOLD",
+     "Slow response to critical alarms: TT-201.PV HIHI",
+     "2026-01-11T07:31:00+00:00",
+     "2026-01-11T07:41:00+00:00"
+    ]
+   ]
+  },
+  "SC-11": {
+   "scenario": "maintenance",
+   "detections": 3,
+   "detections_by_type": {
+    "STANDING": 3
+   },
+   "correlations_by_method": {
+    "EQUIPMENT": 0,
+    "AREA": 0,
+    "TIME": 0,
+    "SEQUENCE": 0
+   },
+   "candidates": 0,
+   "incident_rank": null,
+   "first_named_alarm": null,
+   "flood_first_listed": [],
+   "flood_first_out": [],
+   "candidate_list": [],
+   "findings": [
+    [
+     "STANDING",
+     "P-402.SEAL LEAK",
+     "2026-01-05T02:00:00+00:00",
+     "2026-01-06T11:14:43.744000+00:00"
+    ],
+    [
+     "STANDING",
+     "V-301.POS DEV",
+     "2026-01-05T05:00:00+00:00",
+     "2026-01-06T07:00:00+00:00"
+    ],
+    [
+     "STANDING",
+     "T-302.LVL LO",
+     "2026-01-05T06:00:00+00:00",
+     "2026-01-06T09:00:00+00:00"
+    ]
+   ]
+  }
+ }
+}

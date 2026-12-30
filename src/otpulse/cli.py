@@ -152,6 +152,10 @@ SAMPLE_COLUMNS = (
 )  # fmt: skip
 
 
+FLAG_COLUMNS = ("Suppressed", "Bypassed", "Maintenance", "Out Of Service")
+"""Added only to samples in which a record says something about them."""
+
+
 def sample_row(record: CanonicalRecord) -> list[object]:
     """A record in the column layout of the sample files."""
     return [
@@ -179,7 +183,15 @@ def _write_sample(arguments: argparse.Namespace) -> int:
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     with arguments.output.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow(SAMPLE_COLUMNS)
-        writer.writerows(sample_row(record) for record in records)
+        if any(value is not None for record in records for value in record.inhibits):
+            words = {True: "Yes", False: "No", None: None}
+            writer.writerow([*SAMPLE_COLUMNS, *FLAG_COLUMNS])
+            writer.writerows(
+                [*sample_row(record), *(words[value] for value in record.inhibits)]
+                for record in records
+            )
+        else:
+            writer.writerow(SAMPLE_COLUMNS)
+            writer.writerows(sample_row(record) for record in records)
     print(f"{len(records):,} simulated records written to {arguments.output}")
     return 0

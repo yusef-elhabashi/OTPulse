@@ -57,6 +57,38 @@ def test_migrations_can_be_reverted_and_reapplied(tmp_path: Path) -> None:
     database.dispose()
 
 
+def test_a_database_of_the_first_release_keeps_its_events(tmp_path: Path) -> None:
+    """Events stored before suppression flags existed say nothing about suppression."""
+    database = Database(f"sqlite:///{(tmp_path / 'old.db').as_posix()}")
+    upgrade_database(database)
+    downgrade_database(database, "0001")
+    columns = {item["name"] for item in inspect(database.engine).get_columns("alarm_events")}
+    assert "suppressed" not in columns
+    with database.engine.begin() as connection:
+        connection.execute(text("PRAGMA defer_foreign_keys = ON"))
+        for statement in (
+            "INSERT INTO data_sources (id, name, origin, revision, created_at) "
+            "VALUES (1, 'Plant', 'IMPORTED', 1, '2026-01-05')",
+            "INSERT INTO areas (id, data_source_id, name) VALUES (1, 1, 'Pumping')",
+            "INSERT INTO equipment (id, data_source_id, area_id, tag, equipment_type) "
+            "VALUES (1, 1, 1, 'P-101', 'PUMP')",
+            "INSERT INTO alarm_definitions "
+            "(id, data_source_id, equipment_id, tag, condition, priority) "
+            "VALUES (1, 1, 1, 'P-101.VIB', 'HI', 'HIGH')",
+            "INSERT INTO alarm_events (id, data_source_id, definition_id, activation_key, "
+            "priority, state, activated_at) "
+            "VALUES (1, 1, 1, 'k', 'HIGH', 'ACTIVE_UNACK', '2026-01-05 08:00:00.000000')",
+        ):
+            connection.execute(text(statement))
+    assert upgrade_database(database) is True
+    with database.session() as session:
+        event = session.scalars(select(models.AlarmEvent)).one()
+        assert (event.suppressed, event.bypassed, event.maintenance, event.out_of_service) == (
+            None, None, None, None,
+        )  # fmt: skip
+    database.dispose()
+
+
 def test_event_queries_use_the_time_index(database: Database) -> None:
     query = (
         "EXPLAIN QUERY PLAN SELECT * FROM alarm_events "

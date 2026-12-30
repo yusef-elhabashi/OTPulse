@@ -86,6 +86,117 @@ def test_flood_thresholds_are_configurable(event: EventFactory) -> None:
         FloodParams(start_count=5, end_count=6)
 
 
+def _chatter_with(event: EventFactory, *others) -> list:
+    chatter = [event(i * 10, 4, tag="T-301.LVL") for i in range(30)]
+    return sorted([*chatter, *others], key=lambda item: item.activated_at)
+
+
+def _flood(events: list, hours: float = 1, **flood: object):
+    params = DetectionParams(flood=FloodParams(**flood))
+    found = run_detectors(events, at(hours * HOUR), params, [])
+    (finding,) = [f for f in found if f.algorithm is DetectionAlgorithm.ALARM_FLOOD]
+    return finding
+
+
+def test_flood_names_the_first_alarm_that_is_not_chattering(event: EventFactory) -> None:
+    genuine = event(35, 60, tag="M-401.WIND")
+    later = event(47, 60, tag="V-301.POS")
+    finding = _flood(_chatter_with(event, later, genuine))
+    assert finding.metrics["first_out"] == "M-401.WIND"
+    assert "First-out: M-401.WIND" in finding.explanation
+    assert finding.evidence[0].event_id == genuine.event_id
+    assert "First-out" in finding.evidence[0].note
+    rest = [item.occurred_at for item in finding.evidence[1:]]
+    assert rest == sorted(rest)
+    assert len(finding.evidence) == finding.metrics["activations"] == 32
+
+
+def test_flood_skips_a_standing_alarm_when_it_looks_for_the_first_out(event: EventFactory) -> None:
+    standing = event(1, tag="P-402.SEAL")
+    genuine = event(35, 60, tag="M-401.WIND")
+    finding = _flood(_chatter_with(event, standing, genuine), hours=30)
+    assert finding.metrics["first_out"] == "M-401.WIND"
+
+
+def test_flood_of_one_chattering_alarm_has_no_first_out(event: EventFactory) -> None:
+    finding = _flood(_chatter_with(event))
+    assert finding.metrics["first_out"] is None
+    assert "First-out: none" in finding.explanation
+    assert finding.metrics["distinct_alarms"] == 1
+    assert finding.metrics["activations_without_chattering"] == 0
+
+
+def test_a_stray_alarm_late_in_a_chattering_flood_is_not_its_first_out(
+    event: EventFactory,
+) -> None:
+    """The threshold was reached after 90 s by chattering alone."""
+    stray = event(250, 60, tag="P-101.VIB")
+    finding = _flood(_chatter_with(event, stray))
+    assert finding.metrics["first_out"] is None
+    assert finding.metrics["first_other_alarm"] == "P-101.VIB"
+    assert finding.metrics["first_other_seconds"] == 250
+    assert "First-out: none, because chattering" in finding.explanation
+    assert "First other alarm: P-101.VIB, 4 min after the flood began." in finding.explanation
+    times = [item.occurred_at for item in finding.evidence]
+    assert times == sorted(times)
+    assert not any(item.note.startswith("First-out") for item in finding.evidence)
+
+
+def test_an_alarm_at_the_moment_of_the_threshold_can_be_the_first_out(event: EventFactory) -> None:
+    on_time = _flood(_chatter_with(event, event(80, 60, tag="P-101.VIB")))
+    assert on_time.triggered_at == at(80)
+    assert on_time.metrics["first_out"] == "P-101.VIB"
+    assert on_time.metrics["first_other_alarm"] is None
+
+
+@pytest.mark.parametrize("stray", [None, 5])
+def test_a_real_upset_during_chattering_names_its_own_first_alarm(
+    event: EventFactory, stray: int | None
+) -> None:
+    """It begins after the threshold was reached, but is a flood by itself."""
+    chatter = [event(i * 10, 4, tag="T-301.LVL") for i in range(150)]
+    upset = [event(900 + i * 7, 60, tag=f"X-{i}.Y") for i in range(12)]
+    others = [] if stray is None else [event(stray, 60, tag="Z.STRAY")]
+    events = sorted([*chatter, *upset, *others], key=lambda item: item.activated_at)
+    finding = _flood(events)
+    assert finding.metrics["first_out"] == "X-0.Y"
+    assert finding.evidence[0].event_id == upset[0].event_id
+    too_few = [item for item in events if item.tag not in ("X-9.Y", "X-10.Y", "X-11.Y")]
+    assert _flood(too_few).metrics["first_out"] == ("Z.STRAY" if stray else None)
+
+
+def test_flood_counts_with_and_without_chattering(event: EventFactory) -> None:
+    others = [event(35, 60, tag="A.X"), event(47, 60, tag="B.X")]
+    finding = _flood(_chatter_with(event, *others))
+    assert finding.metrics["activations"] == 32
+    assert finding.metrics["distinct_alarms"] == 3
+    assert finding.metrics["activations_without_chattering"] == 2
+
+
+def test_an_alarm_that_chatters_outside_the_flood_can_be_its_first_out(
+    event: EventFactory,
+) -> None:
+    earlier = [event(i * 10, 4, tag="P-101.VIB") for i in range(5)]
+    flood = [event(5 * HOUR + i * 20, 5, tag=f"{'P-101' if not i else f'T{i}'}.VIB")
+             for i in range(15)]  # fmt: skip
+    assert _flood([*earlier, *flood], hours=6).metrics["first_out"] == "P-101.VIB"
+
+
+def test_flood_counts_an_alarm_once_per_configured_window(event: EventFactory) -> None:
+    events = _chatter_with(event, event(35, 60, tag="A.X"))  # 300 s of chattering
+    assert _flood(events).metrics["deduplicated_activations"] == 2
+    assert _flood(events, dedup_minutes=2).metrics["deduplicated_activations"] == 4
+    assert _flood(events, dedup_minutes=0).metrics["deduplicated_activations"] == 31
+    assert _flood(events, dedup_minutes=2).metrics["activations"] == 31, "the raw count is kept"
+
+
+def test_first_out_does_not_depend_on_chattering_being_reported(event: EventFactory) -> None:
+    events = _chatter_with(event, event(35, 60, tag="A.X"))
+    params = DetectionParams(chattering=ChatteringParams(enabled=False))
+    (finding,) = run_detectors(events, at(HOUR), params, [])
+    assert finding.metrics["first_out"] == "A.X"
+
+
 # --- chattering ---------------------------------------------------------------------------
 
 
@@ -145,6 +256,35 @@ def test_an_alarm_with_an_unknown_end_is_never_called_standing(event: EventFacto
 
 def test_standing_is_judged_at_the_end_of_the_data_not_today(event: EventFactory) -> None:
     assert detect_standing([event(0)], at(2 * HOUR), StandingParams()) == []
+
+
+@pytest.mark.parametrize(
+    ("flags", "expected"),
+    [
+        ({}, "UNKNOWN"),
+        ({"suppressed": True}, "MAINTENANCE"),
+        ({"bypassed": True}, "MAINTENANCE"),
+        ({"maintenance": True, "suppressed": False}, "MAINTENANCE"),
+        ({"out_of_service": True}, "MAINTENANCE"),
+        ({"suppressed": False}, "OPERATIONAL"),
+    ],
+)
+def test_a_standing_alarm_is_classified_by_what_the_log_says(
+    event: EventFactory, flags: dict[str, bool], expected: str
+) -> None:
+    (finding,) = detect_standing([event(0, **flags)], at(30 * HOUR), StandingParams())
+    assert finding.metrics["classification"] == expected
+    assert f"Classification: {expected.split('_')[0].lower()}" in finding.explanation
+
+
+@pytest.mark.parametrize("priority", list(Priority))
+@pytest.mark.parametrize("hours", [25, 24 * 300])
+def test_duration_and_priority_never_decide_the_classification(
+    event: EventFactory, priority: Priority, hours: int
+) -> None:
+    alarm = event(0, priority=priority)
+    (finding,) = detect_standing([alarm], at(hours * HOUR), StandingParams())
+    assert finding.metrics["classification"] == "UNKNOWN"
 
 
 # --- repeated -----------------------------------------------------------------------------

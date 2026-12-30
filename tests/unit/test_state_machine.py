@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from otpulse.domain.enums import AlarmAction, AlarmState, TransitionAnomaly
+from otpulse.domain.inhibits import Inhibits
 from otpulse.domain.state_machine import Occurrence, StateRecord, replay
 
 T0 = datetime(2026, 1, 5, 8, 0, tzinfo=UTC)
@@ -115,3 +116,21 @@ def test_replay_continues_from_an_open_occurrence() -> None:
     assert isinstance(occurrences[0], Occurrence)
     assert occurrences[0].state is AlarmState.CLEARED_UNACK
     assert steps[0].occurrence is first
+
+
+def flagged(action: AlarmAction, second: float, **flags: bool) -> StateRecord:
+    return StateRecord(
+        f"{action}-{second}", action, T0 + timedelta(seconds=second), inhibits=Inhibits(**flags)
+    )
+
+
+def test_a_flag_on_any_record_of_an_occurrence_belongs_to_it() -> None:
+    records = [flagged(ON, 0, suppressed=False), flagged(ACK, 5, suppressed=True), flagged(OFF, 9)]
+    (occurrence,), _ = replay(records)
+    assert occurrence.inhibits == Inhibits(suppressed=True)
+
+
+def test_a_flag_does_not_carry_over_to_the_next_occurrence() -> None:
+    records = [flagged(ON, 0, maintenance=True), flagged(OFF, 5), flagged(ON, 9)]
+    occurrences, _ = replay(records)
+    assert [item.inhibits.maintenance for item in occurrences] == [True, None]

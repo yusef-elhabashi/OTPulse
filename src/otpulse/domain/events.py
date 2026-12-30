@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from otpulse.domain.enums import AlarmState, Priority
+from otpulse.domain.inhibits import NOT_STATED, Inhibits
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +26,7 @@ class EventView:
     activated_at: datetime
     acknowledged_at: datetime | None
     cleared_at: datetime | None
+    inhibits: Inhibits = NOT_STATED
 
     @property
     def alarm(self) -> str:

@@ -11,6 +11,7 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
 
 from otpulse.domain.enums import AlarmAction, EquipmentType, Priority
+from otpulse.domain.inhibits import NOT_STATED, Inhibits
 
 UNASSIGNED = "UNASSIGNED"
 DEFAULT_CONDITION = "ALARM"
@@ -44,7 +45,7 @@ OptionalNumber = Annotated[float | None, BeforeValidator(_finite)]
 class CanonicalRecord(BaseModel):
     """One state change of one alarm."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     occurred_at: AwareDatetime
     tag: Annotated[Text, Field(min_length=1, max_length=128)]
@@ -62,6 +63,8 @@ class CanonicalRecord(BaseModel):
     unit: Unit = None
     operator: Name = None
     source_event_id: Code = None
+    inhibits: Inhibits = NOT_STATED
+    """What the log says about suppression. One field instead of four keeps a record small."""
     occurrence_at: AwareDatetime | None = None
     sequence: int = 0
     row_number: int | None = None

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from bisect import bisect_right
 from collections.abc import Sequence
 from datetime import datetime, timedelta
@@ -61,3 +62,23 @@ class FollowStatistics:
                 previous = moment
             self._chance[follower_id] = min(1.0, covered / self._period) if self._period else 1.0
         return self._chance[follower_id]
+
+
+def chance_of_at_least(count: int, expected: float) -> float:
+    """Probability of ``count`` or more independent events when ``expected`` are usual (Poisson)."""
+    if count <= 0:
+        return 1.0
+    if expected <= 0:
+        return 0.0
+
+    def term(number: int) -> float:
+        return math.exp(number * math.log(expected) - expected - math.lgamma(number + 1))
+
+    if count <= expected:
+        return max(0.0, 1 - math.fsum(term(number) for number in range(count)))
+    # Added up from ``count``, because 1 minus the sum below it loses very small values.
+    total, number = 0.0, count
+    while (part := term(number)) > total * 1e-12:
+        total += part
+        number += 1
+    return total

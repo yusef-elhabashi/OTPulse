@@ -4,12 +4,19 @@ Methods:
 
 * EQUIPMENT: different alarms on one asset, or on an asset and its parent or siblings.
 * AREA: alarms on different assets of one area.
-* TIME: alarms in different areas that share nothing but the moment.
+* TIME: alarms on different assets of one area that activate almost together.
 * SEQUENCE: a first alarm that the same followers keep following, more often than chance.
-* CAUSAL_CANDIDATE: the first alarm of a strong equipment or area group.
+* CAUSAL_CANDIDATE: the first alarm of a strong equipment group or repeated sequence.
 
 Groups chain alarms whose activations are at most one gap apart. Each alarm is listed once
 per group, at its first activation there, so a chattering alarm does not fill the evidence.
+A group with too many alarms, or over too long a time, is split.
+
+Sharing an area or a moment does not make a candidate: during a plant-wide upset, unrelated
+alarms share both. A candidate also needs several alarms, has to stand out from the unrelated
+alarms around it, and cannot be the later part of a split group. Its first alarm must either
+start a sequence that keeps returning, or the group must be too unlikely for a coincidence at
+the rate at which alarms arrive.
 The strength score describes how closely events are associated. It is not a probability of
 cause.
 """
@@ -17,20 +24,24 @@ cause.
 from __future__ import annotations
 
 import hashlib
-from collections import defaultdict
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
 from collections.abc import Callable, Hashable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from statistics import mean, median
 from typing import Any
 
 from otpulse.correlation.params import CorrelationParams
-from otpulse.correlation.statistics import FollowStatistics
+from otpulse.correlation.statistics import FollowStatistics, chance_of_at_least
 from otpulse.detection.findings import format_span
 from otpulse.domain.enums import CorrelationMethod
 from otpulse.domain.events import EventView
 
 CANDIDATE_ROLE = "Potential root cause candidate"
+EARLIER_ROLE = "Earlier, no established relation"
+WEEK_SECONDS = 7 * 86_400
+MOST_WEEKS_STATED = 10_000
 MAX_FOLLOWERS_EXAMINED = 40
 """Different followers examined per activation when searching for sequences."""
 MAX_EVENTS_EXAMINED = 400
@@ -82,11 +93,70 @@ def _family(event: EventView) -> int:
     return event.parent_equipment_id or event.equipment_id
 
 
-def _first_per_alarm(group: Sequence[EventView]) -> list[EventView]:
-    firsts: dict[int, EventView] = {}
-    for event in group:
-        firsts.setdefault(event.definition_id, event)
-    return list(firsts.values())
+@dataclass(slots=True)
+class _Run:
+    """Consecutive activations that belong to one group."""
+
+    events: list[EventView]
+    firsts: dict[int, EventView] = field(default_factory=dict)
+    """The first activation of each alarm, in time order."""
+    continues: bool = False
+    """The later part of a longer run that was split."""
+    split: bool = False
+
+    def __post_init__(self) -> None:
+        self.firsts = {self.events[0].definition_id: self.events[0]}
+
+    def add(self, event: EventView) -> None:
+        self.events.append(event)
+        self.firsts.setdefault(event.definition_id, event)
+
+    @property
+    def alarms(self) -> list[EventView]:
+        return list(self.firsts.values())
+
+
+@dataclass(frozen=True, slots=True)
+class _Measure:
+    """How closely a list of alarms is associated."""
+
+    offsets: list[float]
+    mean_gap: float
+    relation: float
+    shared: tuple[int, str] | None
+    parts: dict[str, float]
+    strength: float
+
+
+@dataclass(frozen=True, slots=True)
+class _Suspect:
+    """A group whose first alarm may be named as a candidate."""
+
+    alarms: list[EventView]
+    measure: _Measure
+    grouped_by: str
+    earlier: tuple[EventView, ...] = ()
+    """Alarms of the group before the one that starts a recurring sequence."""
+
+    @property
+    def score(self) -> float:
+        """Strength times the number of alarms that followed."""
+        return round(self.measure.strength * (len(self.alarms) - 1), 3)
+
+    @property
+    def order(self) -> tuple[bool, float, datetime]:
+        """Best first. A pair comes after every larger group, however strong it is."""
+        return len(self.alarms) <= 2, -self.score, self.alarms[0].activated_at
+
+
+@dataclass(frozen=True, slots=True)
+class _Reason:
+    """Why a suspect is more than a coincidence."""
+
+    recurring: bool
+    unrelated: int
+    weeks: float | None = None
+    """Weeks until coincidence would produce such a group. None: not needed, or never."""
 
 
 class _Correlator:
@@ -98,59 +168,69 @@ class _Correlator:
         self.window = timedelta(seconds=params.window_seconds)
         self.follow = FollowStatistics(events, as_of, self.window)
         self.names = {event.equipment_id: event.equipment for event in events}
+        self.times = [event.activated_at for event in events]
+        self.followers = self._consistent_followers()
+        self.period = max((as_of - events[0].activated_at).total_seconds(), 1.0)
+        self.activations = Counter(event.definition_id for event in events)
+        self.by_family: dict[int, set[int]] = defaultdict(set)
+        self.by_area: dict[int, set[int]] = defaultdict(set)
+        """The alarms that ever occurred, by asset family and by area."""
+        for event in events:
+            self.by_family[_family(event)].add(event.definition_id)
+            self.by_area[event.area_id].add(event.definition_id)
 
     def run(self) -> list[Correlation]:
         found: list[Correlation] = []
-        groups: list[tuple[list[EventView], Correlation]] = []
-        for group in self._groups(_family, self.window):
-            alarms = _first_per_alarm(group)
-            if len(alarms) >= 2:
-                groups.append((alarms, self._group(CorrelationMethod.EQUIPMENT, group, alarms)))
-        for group in self._groups(lambda event: event.area_id, self.window):
-            alarms = _first_per_alarm(group)
-            if len(alarms) >= 3 and len({_family(event) for event in alarms}) >= 2:
-                groups.append((alarms, self._group(CorrelationMethod.AREA, group, alarms)))
-        found += [correlation for _, correlation in groups]
+        suspects: list[_Suspect] = []
+        for run in self._runs(_family, self.window):
+            if len(run.firsts) >= 2:
+                found.append(self._group(CorrelationMethod.EQUIPMENT, run))
+                if not run.continues:
+                    suspects.append(self._suspect(run.alarms, CorrelationMethod.EQUIPMENT))
+        by_area: set[tuple[int, ...]] = set()
+        for run in self._runs(lambda event: event.area_id, self.window):
+            if _spans_assets(run):
+                found.append(self._group(CorrelationMethod.AREA, run))
+                by_area.add(_event_ids(run))
         short = timedelta(seconds=self.params.time_window_seconds)
-        for group in self._groups(lambda _event: 0, short):
-            alarms = _first_per_alarm(group)
-            if len(alarms) >= 3 and len({event.area_id for event in alarms}) >= 2:
-                found.append(self._group(CorrelationMethod.TIME, group, alarms))
-        found += self._sequences()
-        found += self._candidates(groups)
+        for run in self._runs(lambda event: event.area_id, short):
+            if _spans_assets(run) and _event_ids(run) not in by_area:
+                found.append(self._group(CorrelationMethod.TIME, run))
+        for sequence, occurrences in self._sequences():
+            found.append(sequence)
+            suspects += [self._suspect(chain, CorrelationMethod.SEQUENCE) for chain in occurrences]
+        found += self._candidates(suspects)
         return sorted(found, key=lambda item: (item.window_start, item.method, item.title))
 
     # --- groups ---------------------------------------------------------------------------
 
-    def _groups(
-        self, key: Callable[[EventView], Hashable], gap: timedelta
-    ) -> list[list[EventView]]:
+    def _runs(self, key: Callable[[EventView], Hashable], gap: timedelta) -> list[_Run]:
         span = timedelta(minutes=self.params.max_span_minutes)
-        latest: dict[Hashable, list[EventView]] = {}
-        groups: list[list[EventView]] = []
+        latest: dict[Hashable, _Run] = {}
+        runs: list[_Run] = []
         for event in self.events:
-            group = latest.get(key(event))
+            run = latest.get(key(event))
+            near = run is not None and event.activated_at - run.events[-1].activated_at <= gap
             if (
-                group is not None
-                and event.activated_at - group[-1].activated_at <= gap
-                and event.activated_at - group[0].activated_at <= span
+                run is not None
+                and near
+                and event.activated_at - run.events[0].activated_at <= span
+                and (
+                    event.definition_id in run.firsts
+                    or len(run.firsts) < self.params.max_group_size
+                )
             ):
-                group.append(event)
-            else:
-                latest[key(event)] = [event]
-                groups.append(latest[key(event)])
-        return groups
+                run.add(event)
+                continue
+            if run is not None and near:
+                run.split = True
+            latest[key(event)] = _Run([event], continues=near, split=near)
+            runs.append(latest[key(event)])
+        return runs
 
-    def _group(
-        self, method: CorrelationMethod, group: list[EventView], alarms: list[EventView]
-    ) -> Correlation:
+    def _measure(self, alarms: Sequence[EventView], gap: float) -> _Measure:
         first = alarms[0]
         relation, shared = self._relation(alarms)
-        gap = (
-            self.params.time_window_seconds
-            if method is CorrelationMethod.TIME
-            else self.params.window_seconds
-        )
         offsets = [(event.activated_at - first.activated_at).total_seconds() for event in alarms]
         mean_gap = offsets[-1] / (len(offsets) - 1)
         followers = [event.definition_id for event in alarms[1:]]
@@ -159,20 +239,39 @@ class _Correlator:
             "relation": relation,
             "recurrence": self.follow.recurrence(first.definition_id, followers),
         }
-        areas = sorted({event.area for event in alarms})
+        return _Measure(offsets, mean_gap, relation, shared, parts, self._strength(parts))
+
+    def _group(self, method: CorrelationMethod, run: _Run) -> Correlation:
+        alarms = run.alarms
+        first = alarms[0]
+        params = self.params
+        measure = self._measure(
+            alarms,
+            params.time_window_seconds
+            if method is CorrelationMethod.TIME
+            else params.window_seconds,
+        )
+        shared, offsets = measure.shared, measure.offsets
         if method is CorrelationMethod.EQUIPMENT and shared:
-            key, place = _family(first), shared[1]
+            key, place = str(_family(first)), shared[1]
             reason = (
                 f"they are on the same equipment, {place}"
-                if relation == SAME_EQUIPMENT
+                if measure.relation == SAME_EQUIPMENT
                 else f"their equipment is connected through {place}"
             )
-        elif method is CorrelationMethod.AREA:
-            key, place = first.area_id, first.area
-            reason = f"their equipment is in the same area, {place}"
         else:
-            key, place = 0, f"{len(areas)} areas"
-            reason = f"they activated almost together, in different areas ({', '.join(areas)})"
+            key, place = str(first.area_id), first.area
+            reason = f"their equipment is in the same area, {place}"
+            if method is CorrelationMethod.TIME:
+                reason = f"they activated almost together in one area, {place}"
+        if run.continues:  # parts of one run can start at the same moment
+            key += f":{first.definition_id}"
+        split = (
+            f" A longer run of alarms was split: a group holds at most {params.max_group_size} "
+            f"alarms and {params.max_span_minutes:g} minutes."
+            if run.split
+            else ""
+        )
         return Correlation(
             method=method,
             title=f"{place}: {len(alarms)} alarms, first {first.alarm}",
@@ -182,23 +281,26 @@ class _Correlator:
                 Member(event.event_id, offset, "First" if index == 0 else "Followed")
                 for index, (event, offset) in enumerate(zip(alarms, offsets, strict=True))
             ),
-            strength=self._strength(parts),
-            strength_parts=_rounded(parts),
+            strength=measure.strength,
+            strength_parts=_rounded(measure.parts),
             metrics={
+                "grouped_by": method.value.lower(),
                 "distinct_alarms": len(alarms),
-                "activations": len(group),
+                "activations": len(run.events),
                 "span_seconds": offsets[-1],
-                "mean_gap_seconds": round(mean_gap, 1),
+                "mean_gap_seconds": round(measure.mean_gap, 1),
                 "equipment_count": len({event.equipment_id for event in alarms}),
+                "split": run.split,
             },
             explanation=(
+                f"Grouped by {method.value.lower()}. "
                 f"{len(alarms)} different alarms activated within {format_span(offsets[-1])}. "
                 f"They are associated because {reason}. {first.alarm} came first. "
-                f"{self._recurrence_text(first, parts['recurrence'])}"
+                f"{self._recurrence_text(first, measure.parts['recurrence'])}{split}"
             ),
             shared_equipment_id=shared[0] if shared else None,
-            shared_area_id=first.area_id if len(areas) == 1 else None,
-            key=str(key),
+            shared_area_id=_shared_area(alarms),
+            key=key,
         )
 
     def _relation(self, alarms: Sequence[EventView]) -> tuple[float, tuple[int, str] | None]:
@@ -232,12 +334,12 @@ class _Correlator:
 
     # --- sequences ------------------------------------------------------------------------
 
-    def _sequences(self) -> list[Correlation]:
-        followers = self._consistent_followers()
-        led = {other for others in followers.values() for other in others}
+    def _sequences(self) -> list[tuple[Correlation, list[list[EventView]]]]:
+        """Every sequence, with the alarms of each time it occurred."""
+        led = {other for others in self.followers.values() for other in others}
         return [
             self._sequence(leader_id, others)
-            for leader_id, others in followers.items()
+            for leader_id, others in self.followers.items()
             if leader_id not in led  # otherwise a longer sequence already contains it
         ]
 
@@ -275,7 +377,9 @@ class _Correlator:
                 followers.add(later.definition_id)
         return followers
 
-    def _sequence(self, leader_id: int, follower_ids: list[int]) -> Correlation:
+    def _sequence(
+        self, leader_id: int, follower_ids: list[int]
+    ) -> tuple[Correlation, list[list[EventView]]]:
         leaders = self.follow.activations(leader_id)
         lags: dict[int, list[float]] = defaultdict(list)
         occurrences: list[list[EventView]] = []
@@ -303,6 +407,13 @@ class _Correlator:
             "relation": relation,
             "recurrence": mean(shares),
         }
+        chains = [
+            sorted(
+                (event for event in chain if event.definition_id in position),
+                key=lambda item: item.activated_at,
+            )
+            for chain in occurrences
+        ]
         members = [
             Member(
                 event.event_id,
@@ -310,11 +421,10 @@ class _Correlator:
                 f"Step {position[event.definition_id] + 1}",
                 number,
             )
-            for number, chain in enumerate(occurrences)
-            for event in sorted(chain, key=lambda item: item.activated_at)
-            if event.definition_id in position
+            for number, chain in enumerate(chains)
+            for event in chain
         ]
-        return Correlation(
+        sequence = Correlation(
             method=CorrelationMethod.SEQUENCE,
             title=" → ".join(names),
             window_start=occurrences[0][0].activated_at,
@@ -323,6 +433,7 @@ class _Correlator:
             strength=self._strength(parts),
             strength_parts=_rounded(parts),
             metrics={
+                "grouped_by": "sequence",
                 "sequence": names,
                 "occurrences": len(occurrences),
                 "leader_activations": len(leaders),
@@ -331,65 +442,220 @@ class _Correlator:
                 "chance_shares": [round(chance, 3) for chance in chances],
             },
             explanation=(
-                f"{names[0]} was followed by {', then '.join(names[1:])} within "
+                f"Grouped by sequence. {names[0]} was followed by "
+                f"{', then '.join(names[1:])} within "
                 f"{self.params.window_seconds:g} s in {len(occurrences)} of its {len(leaders)} "
                 f"activations. {names[1]} came {format_span(medians[0])} later (median). It "
                 f"followed in {shares[0]:.0%} of cases; chance alone would give about "
                 f"{chances[0]:.1%}."
             ),
             shared_equipment_id=shared[0] if shared else None,
-            shared_area_id=(
-                alarms[0].area_id if len({event.area_id for event in alarms}) == 1 else None
-            ),
+            shared_area_id=_shared_area(alarms),
             key=str(leader_id),
         )
+        return sequence, [chain for chain in chains if len(chain) > 1]
 
     # --- candidates -----------------------------------------------------------------------
 
-    def _candidates(self, groups: list[tuple[list[EventView], Correlation]]) -> list[Correlation]:
-        """One candidate per upset: the group that covers more alarms is preferred."""
-        results: list[Correlation] = []
+    def _suspect(self, alarms: list[EventView], method: CorrelationMethod) -> _Suspect:
+        """The first alarm leads, unless the group ranks higher from a later one.
+
+        That needs a later alarm that starts a sequence which keeps returning. The alarms before
+        it are then coincidences, which weaken the group, and are listed as such.
+        """
+        starts = [0, *(n for n in range(1, len(alarms) - 1) if self._recurs(alarms[n:]))]
+        options = [
+            _Suspect(
+                alarms[start:],
+                self._measure(alarms[start:], self.params.window_seconds),
+                method.value.lower(),
+                tuple(alarms[:start]),
+            )
+            for start in starts
+        ]
+        return max(options, key=lambda item: item.score)
+
+    def _recurs(self, alarms: Sequence[EventView]) -> bool:
+        """One of the later alarms keeps following the first one."""
+        followers = self.followers.get(alarms[0].definition_id, ())
+        return any(event.definition_id in followers for event in alarms[1:])
+
+    def _candidates(self, suspects: list[_Suspect]) -> list[Correlation]:
+        """One candidate per upset, ranked by size and strength together."""
+        chosen: list[tuple[_Suspect, _Reason]] = []
         used: set[int] = set()
-        for alarms, group in sorted(groups, key=lambda item: -len(item[0])):
-            first = alarms[0]
-            lead = (alarms[1].activated_at - first.activated_at).total_seconds()
+        for suspect in sorted(suspects, key=lambda item: item.order):
+            alarms = suspect.alarms
             if (
-                lead <= 0
-                or group.strength < self.params.candidate_strength
+                len(alarms) < self.params.candidate_min_alarms
+                or suspect.measure.strength < self.params.candidate_strength
+                or alarms[1].activated_at <= alarms[0].activated_at
                 or any(event.event_id in used for event in alarms)
             ):
                 continue
-            used.update(event.event_id for event in alarms)
-            basis = "equipment" if group.method is CorrelationMethod.EQUIPMENT else "area"
-            results.append(
-                Correlation(
-                    method=CorrelationMethod.CAUSAL_CANDIDATE,
-                    title=f"{first.alarm} came before {_count(len(alarms) - 1, 'related alarm')}",
-                    window_start=group.window_start,
-                    window_end=group.window_end,
-                    members=tuple(
-                        Member(
-                            member.event_id,
-                            member.offset_seconds,
-                            CANDIDATE_ROLE if index == 0 else "Followed",
-                        )
-                        for index, member in enumerate(group.members)
-                    ),
-                    strength=group.strength,
-                    strength_parts=group.strength_parts,
-                    metrics={**group.metrics, "lead_seconds": lead, "based_on": basis},
-                    explanation=(
-                        f"{first.alarm} activated {format_span(lead)} before the first of "
-                        f"{_count(len(alarms) - 1, 'alarm')} on the same {basis}. "
-                        f"{self._recurrence_text(first, group.strength_parts['recurrence'])} "
-                        "Being first is not proof of cause. Check it against the process."
-                    ),
-                    shared_equipment_id=group.shared_equipment_id,
-                    shared_area_id=group.shared_area_id,
-                    key=f"{basis}:{first.definition_id}",
-                )
+            reason = self._reason(alarms)
+            if reason is None:
+                continue
+            used.update(event.event_id for event in (*suspect.earlier, *alarms))
+            chosen.append((suspect, reason))
+        return [
+            self._candidate(suspect, reason, rank, len(chosen))
+            for rank, (suspect, reason) in enumerate(chosen, start=1)
+        ]
+
+    def _reason(self, alarms: Sequence[EventView]) -> _Reason | None:
+        """Why the group is more than a coincidence, or None when it may be one."""
+        unrelated = self._unrelated_around(alarms)
+        if unrelated / (unrelated + len(alarms)) > self.params.candidate_max_unrelated:
+            return None
+        if self._recurs(alarms):
+            return _Reason(True, unrelated)
+        per_week = self._chance_per_week(alarms)
+        if per_week * self.params.candidate_chance_weeks > 1:
+            return None
+        return _Reason(False, unrelated, round(1 / per_week, 1) if per_week > 1e-9 else None)
+
+    def _chance_per_week(self, alarms: Sequence[EventView]) -> float:
+        """How many groups like this one coincidence would produce per week.
+
+        The first alarm is given. The question is how often at least as many others of the same
+        equipment follow within the same time, at the usual rate of that equipment plus the rate
+        at which alarms arrive elsewhere in the plant at that moment.
+        """
+        first, last = alarms[0].activated_at, alarms[-1].activated_at
+        span = max((last - first).total_seconds(), 1.0)
+        own = {alarm for event in alarms for alarm in self.by_family[_family(event)]}
+        # One activation is added, so that equipment without other alarms is not beyond chance.
+        others = sum(self.activations[alarm] for alarm in own) - len(alarms) + 1
+        usual = others / self.period * span
+        now = len(own) * self._rate_elsewhere(alarms, first, last) * span
+        chance = chance_of_at_least(len(alarms) - 1, usual + now)
+        return chance * len(self.events) / self.period * WEEK_SECONDS
+
+    def _rate_elsewhere(
+        self, alarms: Sequence[EventView], first: datetime, last: datetime
+    ) -> float:
+        """Share of the alarms in other areas that activate per second at the time of the group.
+
+        An upset that was under way before the group, or runs at the same time, raises it. One
+        that begins later does not, because it can be a consequence.
+        """
+        areas = {event.area_id for event in alarms}
+        known = {alarm for area, ids in self.by_area.items() if area not in areas for alarm in ids}
+        if not known:
+            return 0.0
+        before = timedelta(minutes=self.params.max_span_minutes)
+        rates = []
+        for start, end in ((first - self.window, last + self.window), (first - before, last)):
+            low, high = bisect_left(self.times, start), bisect_right(self.times, end)
+            active = {event.definition_id for event in self.events[low:high]} & known
+            rates.append(len(active) / len(known) / (end - start).total_seconds())
+        return max(rates)
+
+    def _unrelated_around(self, alarms: Sequence[EventView]) -> int:
+        """Different alarms on other equipment, from one gap before the group to one after it."""
+        families = {_family(event) for event in alarms}
+        related = {event.definition_id for event in alarms}
+        related.update(self.followers.get(alarms[0].definition_id, ()))
+        start = bisect_left(self.times, alarms[0].activated_at - self.window)
+        end = bisect_right(self.times, alarms[-1].activated_at + self.window)
+        return len(
+            {
+                event.definition_id
+                for event in self.events[start:end]
+                if event.definition_id not in related and _family(event) not in families
+            }
+        )
+
+    def _candidate(self, suspect: _Suspect, reason: _Reason, rank: int, total: int) -> Correlation:
+        alarms, measure = suspect.alarms, suspect.measure
+        first, others = alarms[0], _count(len(alarms) - 1, "related alarm")
+        lead = measure.offsets[1]
+        basis = (
+            "on the same or connected equipment"
+            if suspect.grouped_by == "equipment"
+            else "in a sequence that keeps returning"
+        )
+        return Correlation(
+            method=CorrelationMethod.CAUSAL_CANDIDATE,
+            title=f"{first.alarm} came before {others}",
+            window_start=first.activated_at,
+            window_end=alarms[-1].activated_at,
+            members=tuple(
+                Member(event.event_id, offset, CANDIDATE_ROLE if index == 0 else "Followed")
+                for index, (event, offset) in enumerate(zip(alarms, measure.offsets, strict=True))
             )
-        return results
+            + tuple(
+                Member(
+                    event.event_id,
+                    (event.activated_at - first.activated_at).total_seconds(),
+                    EARLIER_ROLE,
+                )
+                for event in suspect.earlier
+            ),
+            strength=measure.strength,
+            strength_parts=_rounded(measure.parts),
+            metrics={
+                "grouped_by": suspect.grouped_by,
+                "rank": rank,
+                "rank_score": suspect.score,
+                "distinct_alarms": len(alarms),
+                "unrelated_alarms": reason.unrelated,
+                "recurring": reason.recurring,
+                "chance_weeks": reason.weeks,
+                "earlier_alarms": [event.alarm for event in suspect.earlier],
+                "span_seconds": measure.offsets[-1],
+                "mean_gap_seconds": round(measure.mean_gap, 1),
+                "lead_seconds": lead,
+            },
+            explanation=(
+                f"Grouped by {suspect.grouped_by}. {first.alarm} activated {format_span(lead)} "
+                f"before the first of {others} {basis}. "
+                f"Rank {rank} of {total}, by strength and number of alarms. "
+                f"{self._recurrence_text(first, measure.parts['recurrence'])} "
+                f"{_reason_text(first, reason)}{_earlier_text(first, suspect.earlier)} "
+                "Being first is not proof of cause. Check it against the process."
+            ),
+            shared_equipment_id=measure.shared[0] if measure.shared else None,
+            shared_area_id=_shared_area(alarms),
+            key=f"{suspect.grouped_by}:{first.definition_id}",
+        )
+
+
+def _reason_text(first: EventView, reason: _Reason) -> str:
+    if reason.recurring:
+        return f"It is named because {first.alarm} starts a sequence that keeps returning."
+    return f"It is named because coincidence would produce such a group {how_often(reason.weeks)}."
+
+
+def how_often(weeks: float | None) -> str:
+    """The rate of chance groups in words. The estimate does not support very large numbers."""
+    if weeks is None or weeks > MOST_WEEKS_STATED:
+        return f"less than once in {MOST_WEEKS_STATED:,} weeks"
+    return f"about once in {float(f'{weeks:.2g}'):,.0f} weeks"
+
+
+def _earlier_text(first: EventView, earlier: Sequence[EventView]) -> str:
+    if not earlier:
+        return ""
+    names = ", ".join(event.alarm for event in earlier)
+    return (
+        f" {names} came earlier in the same group, but has no established relation to "
+        f"{first.alarm}."
+    )
+
+
+def _spans_assets(run: _Run) -> bool:
+    """Enough different alarms, and not merely one asset, which has a group of its own."""
+    return len(run.firsts) >= 3 and len({_family(event) for event in run.events}) >= 2
+
+
+def _event_ids(run: _Run) -> tuple[int, ...]:
+    return tuple(event.event_id for event in run.alarms)
+
+
+def _shared_area(alarms: Sequence[EventView]) -> int | None:
+    return alarms[0].area_id if len({event.area_id for event in alarms}) == 1 else None
 
 
 def _count(number: int, noun: str) -> str:

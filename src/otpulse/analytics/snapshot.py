@@ -30,6 +30,7 @@ from otpulse.db.models import (
 )
 from otpulse.detection.params import DetectionParams
 from otpulse.domain.enums import DataOrigin
+from otpulse.domain.inhibits import FLAGS
 from otpulse.errors import NotFoundError
 
 CORRELATION_COLUMNS = [
@@ -134,6 +135,7 @@ def _load_events(session: Session, source_id: int) -> pd.DataFrame:
             AlarmEvent.acknowledged_at,
             AlarmEvent.acknowledged_by,
             AlarmEvent.cleared_at,
+            *(getattr(AlarmEvent, name) for name in FLAGS),
         )
         .join(AlarmDefinition, AlarmEvent.definition_id == AlarmDefinition.id)
         .join(Equipment, AlarmDefinition.equipment_id == Equipment.id)
@@ -167,6 +169,7 @@ def _load_detections(session: Session, source_id: int) -> pd.DataFrame:
 
 
 def _load_correlations(session: Session, source_id: int) -> pd.DataFrame:
+    """Candidates in the order of their rank, then the other methods, strongest first."""
     rows = session.execute(
         select(*(getattr(EventCorrelation, name) for name in CORRELATION_COLUMNS))
         .where(EventCorrelation.data_source_id == source_id)
@@ -178,4 +181,6 @@ def _load_correlations(session: Session, source_id: int) -> pd.DataFrame:
     for name in ("window_start", "window_end"):
         frame[name] = pd.to_datetime(frame[name], utc=True).astype("datetime64[us, UTC]")
     frame["method"] = frame["method"].map(str)
-    return frame
+    ranks = [metrics.get("rank") for metrics in frame["metrics"]]
+    frame["rank"] = pd.array(ranks, dtype="Int64")
+    return frame.sort_values("rank", kind="stable", na_position="last", ignore_index=True)

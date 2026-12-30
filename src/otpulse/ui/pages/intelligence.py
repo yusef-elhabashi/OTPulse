@@ -25,7 +25,9 @@ def _logic(snapshot: Snapshot) -> dict[DetectionAlgorithm, str]:
         DetectionAlgorithm.ALARM_FLOOD: (
             f"A flood starts when {p.flood.start_count} alarms activate within "
             f"{p.flood.window_minutes:g} minutes and ends when the count falls below "
-            f"{p.flood.end_count}."
+            f"{p.flood.end_count}. The first-out is the first alarm in it that is neither "
+            "chattering nor standing. It must come before the threshold is reached, or start a "
+            "flood of its own."
         ),
         DetectionAlgorithm.CHATTERING: (
             f"An alarm chatters when it activates {p.chattering.min_activations} times within "
@@ -33,7 +35,8 @@ def _logic(snapshot: Snapshot) -> dict[DetectionAlgorithm, str]:
         ),
         DetectionAlgorithm.STANDING: (
             f"An alarm is standing once it has been active for {p.standing.min_hours:g} hours "
-            "without a break. Active alarms are judged at the end of the data."
+            "without a break. Active alarms are judged at the end of the data. The classification "
+            "repeats what the log says about suppression or maintenance, and is never guessed."
         ),
         DetectionAlgorithm.REPEATED: (
             f"An alarm is repeated when it returns {p.repeated.min_occurrences} times within "
@@ -135,7 +138,8 @@ def _correlations(ctx: Context, correlations) -> None:
         note(
             "Events are associated by time, shared equipment, shared area or a recurring order. "
             "Strength runs from 0 to 1 and combines closeness in time, shared assets and "
-            "recurrence. Correlation is not proof of cause."
+            "recurrence. Candidates are ranked by strength and number of alarms. Correlation is "
+            "not proof of cause."
         )
         if correlations.empty:
             empty("No related events", "No events were close enough to associate in this period.")

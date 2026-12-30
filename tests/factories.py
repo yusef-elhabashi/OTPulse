@@ -7,6 +7,7 @@ from typing import Any
 
 from otpulse.domain.enums import AlarmAction, AlarmState, Priority
 from otpulse.domain.events import EventView
+from otpulse.domain.inhibits import Inhibits
 from otpulse.domain.records import CanonicalRecord
 
 T0 = datetime(2026, 1, 5, 8, 0, tzinfo=UTC)
@@ -52,6 +53,7 @@ class EventFactory:
         priority: Priority = Priority.HIGH,
         ack_after: float | None = None,
         state: AlarmState | None = None,
+        **flags: bool,
     ) -> EventView:
         name = equipment or tag.split(".")[0]
         cleared = None if duration is None else at(start + duration)
@@ -81,4 +83,5 @@ class EventFactory:
             activated_at=at(start),
             acknowledged_at=acknowledged,
             cleared_at=cleared,
+            inhibits=Inhibits(**flags),
         )

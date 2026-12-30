@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from otpulse.domain.enums import DetectionAlgorithm as Found
+from otpulse.domain.inhibits import Inhibits
 from otpulse.domain.records import CanonicalRecord
 from otpulse.errors import InputError
 from otpulse.simulator.plant import POINTS
@@ -149,6 +150,16 @@ def _standing(plant: Timeline) -> None:
     plant.routine(per_hour=1.5)
 
 
+def _maintenance(plant: Timeline) -> None:
+    """Three standing alarms that differ only in what the log says about them."""
+    plant.alarm(
+        "P-402.SEAL.LEAK", 2 * HOUR, None, unattended=True, inhibits=Inhibits(suppressed=True)
+    )
+    plant.alarm("V-301.POS.DEV", 5 * HOUR, 26 * HOUR)
+    plant.alarm("T-302.LVL.LO", 6 * HOUR, 27 * HOUR, inhibits=Inhibits(suppressed=False))
+    plant.routine(per_hour=1.5)
+
+
 def _related_events(plant: Timeline) -> None:
     for precursor in (1, 2.5, 4):
         _pump_degrades(plant, plant.jitter(precursor * HOUR, 0.03))
@@ -273,6 +284,15 @@ SCENARIOS: dict[str, Scenario] = {
                     Found.THRESHOLD,
                 }
             ),
+        ),
+        Scenario(
+            "maintenance",
+            "Standing alarm under maintenance",
+            "Three alarms stand for more than a day. The log marks one as suppressed and one as "
+            "not suppressed, and says nothing about the third.",
+            36,
+            _maintenance,
+            frozenset({Found.STANDING}),
         ),
     )
 }

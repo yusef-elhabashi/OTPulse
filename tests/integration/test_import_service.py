@@ -19,8 +19,9 @@ from otpulse.domain.enums import (
     Priority,
     TransitionAnomaly,
 )
+from otpulse.domain.inhibits import NOT_STATED
 from otpulse.errors import IngestionError
-from otpulse.ingestion.normalizer import ImportOptions
+from otpulse.ingestion.normalizer import ImportOptions, normalize
 from otpulse.ingestion.service import ImportService
 from tests.factories import ACK, OFF, ON, at, rec
 
@@ -245,3 +246,45 @@ def test_a_data_source_name_that_is_too_long_is_refused(database: Database) -> N
     assert count(database, models.DataSource) == 0
     import_text(database, CSV, source="y" * 120)
     assert import_text(database, CSV, source="y" * 120).duplicate_records == 4
+
+
+FLAGGED = (
+    "Timestamp,Tag,Equipment,Area,Priority,State,Suppressed,Out of service\n"
+    "2026-01-05 08:00:00,P-101.SEAL,P-101,Pumping,Low,ACTIVE,No,\n"
+    "2026-01-05 09:00:00,P-101.SEAL,P-101,Pumping,Low,ACK,Yes,\n"
+    "2026-01-05 08:00:00,T-201.LVL,T-201,Storage,High,ACTIVE,,\n"
+)
+
+
+def stored_flags(database: Database) -> dict[str, tuple[bool | None, bool | None]]:
+    with database.session() as session:
+        return {
+            event.definition.tag: (event.suppressed, event.out_of_service)
+            for event in session.scalars(select(models.AlarmEvent))
+        }
+
+
+def test_suppression_flags_are_stored_on_the_event(database: Database) -> None:
+    import_text(database, FLAGGED)
+    assert stored_flags(database) == {"P-101.SEAL": (True, None), "T-201.LVL": (None, None)}
+
+
+def test_flags_are_the_same_when_the_history_is_extended_or_rebuilt(database: Database) -> None:
+    """The acknowledge row arrives in a later file, and then an older file forces a replay."""
+    header, first, second, third = FLAGGED.splitlines(keepends=True)
+    import_text(database, header + first + third, source="Extended")
+    import_text(database, header + second, source="Extended")
+    assert stored_flags(database)["P-101.SEAL"] == (True, None)
+    older = "2026-01-05 07:00:00,P-101.SEAL,P-101,Pumping,Low,CLEAR,,\n"
+    import_text(database, header + older, source="Extended")
+    assert stored_flags(database)["P-101.SEAL"] == (True, None)
+
+
+def test_records_of_a_log_without_suppression_columns_share_one_statement(
+    database: Database,
+) -> None:
+    """Four more fields per record made the import slower and larger for every other log."""
+    draft = ImportService(database).read(CSV.encode(), "log.csv")
+    records = normalize(draft.table, draft.suggested_mapping, ImportOptions()).records
+    assert all(record.inhibits is NOT_STATED for record in records)
+    assert "inhibits" not in records[0].model_fields_set

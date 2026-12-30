@@ -65,15 +65,16 @@ Import with preview, alarm history, event timeline, detection, correlation, equi
 | Burst | 6 activations of at least 4 different alarms in 60 seconds |
 | Threshold rule | Limits that engineers define |
 
-Correlation groups alarms by closeness in time, shared equipment, shared area and recurring order. The strength from 0 to 1 is a weighted sum, not a probability. Details are in [Detection logic](DETECTION_LOGIC.md).
+Correlation groups alarms by closeness in time, shared equipment, shared area and recurring order. The strength from 0 to 1 is a weighted sum, not a probability. A potential root cause candidate needs several alarms on related equipment or in a repeated sequence, and must be more than a coincidence at the rate at which alarms arrive. Candidates are ranked by strength and number of alarms. Details are in [Detection logic](DETECTION_LOGIC.md).
 
 ## Testing methodology
 
 1. **Unit tests** check each algorithm with positive, negative and boundary cases.
 2. **Integration tests** use a real SQLite file for imports, permissions, reports, migrations and parallel access.
 3. **Browser tests** drive the running application in Microsoft Edge and compare its figures with SQL queries on the database file.
-4. **Scenario validation** imports ten simulated logs and compares the findings with what is expected.
-5. **Measurements** cover growing datasets up to 100 simulated plant weeks.
+4. **Scenario validation** imports eleven simulated logs and compares the findings with what is expected: detections, the first-out of every flood, the classification of standing alarms, and the top-ranked candidate, or that there is none.
+5. **Many seeds:** the candidates are checked on 1,000 variants of every scenario. 800 of them were kept back until the rules were final.
+6. **Measurements** cover growing datasets up to 100 simulated plant weeks.
 
 Results are in the [test report](FINAL_TEST_REPORT.md).
 
@@ -88,7 +89,8 @@ Results are in the [test report](FINAL_TEST_REPORT.md).
 
 - It analyses logs after the fact. It is not a live alarm display and not a safety system.
 - The detection thresholds are rules of thumb. Tune them to your plant.
-- It was tested with simulated data only. No real plant log was available.
+- It was tested with simulated data only. No real plant log was available. [How to check it with one](REAL_LOG_VALIDATION.md).
+- A standing alarm can be told apart from a suppressed one only when the log contains that information. OTPulse does not detect a failed sensor.
 - One computer with SQLite. Several people can use it through the browser, but only one process may serve the database.
 - The server listens on this computer only. Use in a network needs a reverse proxy with TLS.
 - OPC UA supports unencrypted connections only and reads values on request. It was tested against a test server, not a real PLC.

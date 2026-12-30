@@ -22,10 +22,13 @@ from otpulse.alarms.assets import AssetRegistry
 from otpulse.db.bulk import insert_returning_ids
 from otpulse.db.models import AlarmEvent, AlarmStateTransition, DataSource, ImportJob
 from otpulse.domain.enums import AlarmAction
+from otpulse.domain.inhibits import FLAGS, Inhibits
 from otpulse.domain.records import CanonicalRecord
 from otpulse.domain.state_machine import Occurrence, StateRecord, Step, replay
 
 _CHUNK = 500
+_EVENT_FLAGS = [getattr(AlarmEvent, name) for name in FLAGS]
+_TRANSITION_FLAGS = [getattr(AlarmStateTransition, name) for name in FLAGS]
 _Replayed = tuple[int, list[Occurrence], list[Step]]
 """Definition id, its occurrences after the replay, and what each record did."""
 
@@ -153,6 +156,7 @@ def _load_stored(
                 AlarmStateTransition.from_state,
                 AlarmStateTransition.to_state,
                 AlarmStateTransition.anomaly,
+                *_TRANSITION_FLAGS,
             ).where(AlarmStateTransition.definition_id.in_(chunk))
         ).mappings():
             histories[row["definition_id"]].stored[row["fingerprint"]] = dict(row)
@@ -185,6 +189,7 @@ def _load_stored(
                 AlarmEvent.acknowledged_at,
                 AlarmEvent.acknowledged_by,
                 AlarmEvent.cleared_at,
+                *_EVENT_FLAGS,
             )
             .join(
                 latest_start,
@@ -201,6 +206,7 @@ def _load_stored(
                 acknowledged_at=event.acknowledged_at,
                 acknowledged_by=event.acknowledged_by,
                 cleared_at=event.cleared_at,
+                inhibits=Inhibits(*(getattr(event, name) for name in FLAGS)),
             )
     return event_ids, resumed
 
@@ -211,7 +217,12 @@ def _state_records(history: _History) -> Iterator[StateRecord]:
         (
             (row["occurred_at"], row["import_job_id"], row["sequence"]),
             StateRecord(
-                key, row["action"], row["occurred_at"], row["occurrence_at"], row["operator"]
+                key,
+                row["action"],
+                row["occurred_at"],
+                row["occurrence_at"],
+                row["operator"],
+                Inhibits(*(row[name] for name in FLAGS)),
             ),
         )
         for key, row in history.stored.items()
@@ -220,7 +231,12 @@ def _state_records(history: _History) -> Iterator[StateRecord]:
         (
             (record.occurred_at, float("inf"), record.sequence),
             StateRecord(
-                key, record.action, record.occurred_at, record.occurrence_at, record.operator
+                key,
+                record.action,
+                record.occurred_at,
+                record.occurrence_at,
+                record.operator,
+                record.inhibits,
             ),
         )
         for key, record in history.fresh
@@ -250,6 +266,7 @@ def _occurrence_state(item: Occurrence) -> dict[str, Any]:
         "acknowledged_at": item.acknowledged_at,
         "acknowledged_by": item.acknowledged_by,
         "cleared_at": item.cleared_at,
+        **item.inhibits.columns(),
     }
 
 
@@ -313,6 +330,7 @@ def _write_transitions(
                     "message": record.message,
                     "source_event_id": record.source_event_id,
                     "fingerprint": step.record.key,
+                    **record.inhibits.columns(),
                     **outcome,
                 }
             )

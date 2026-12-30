@@ -49,6 +49,14 @@ class FloodParams(_Params):
         title="Evaluate each area separately",
         description="Off: one evaluation for the whole data source.",
     )
+    dedup_minutes: float = Field(
+        10,
+        ge=0,
+        le=1440,
+        title="Count an alarm once per (minutes)",
+        description="For the second, deduplicated count in each finding. The raw count still "
+        "decides what is a flood. 0 counts every activation.",
+    )
 
     @model_validator(mode="after")
     def _ordered(self) -> Self:
@@ -57,7 +65,7 @@ class FloodParams(_Params):
         return self
 
     def thresholds(self) -> dict[str, float | int | bool]:
-        return self.model_dump(exclude={"enabled", "per_area"})
+        return self.model_dump(exclude={"enabled", "per_area", "dedup_minutes"})
 
 
 class ChatteringParams(_Params):

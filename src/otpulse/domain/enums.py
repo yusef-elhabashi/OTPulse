@@ -153,6 +153,22 @@ class DetectionAlgorithm(StrEnum):
         }[self]
 
 
+class StandingClass(StrEnum):
+    """Why a standing alarm may be standing, as far as the log says."""
+
+    OPERATIONAL = "OPERATIONAL"
+    MAINTENANCE = "MAINTENANCE"
+    UNKNOWN = "UNKNOWN"
+
+    @property
+    def label(self) -> str:
+        return {
+            "OPERATIONAL": "Operational",
+            "MAINTENANCE": "Maintenance or suppressed",
+            "UNKNOWN": "Unknown",
+        }[self]
+
+
 class ThresholdMetric(StrEnum):
     """What a user-defined threshold rule measures."""
 

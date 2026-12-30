@@ -92,6 +92,25 @@ FIELDS: tuple[FieldSpec, ...] = (
               ("operator", "user", "acknowledged by", "ack by", "operator name", "username")),
     FieldSpec("source_event_id", "Source event ID", "The exporting system's own record ID.",
               ("event id", "id", "record id", "source event id", "sequence number")),
+    FieldSpec(
+        "suppressed", "Suppressed", "Yes or no: suppressed or shelved at the time.",
+        ("suppressed", "is suppressed", "alarm suppressed", "suppression", "suppression state",
+         "shelved", "is shelved", "alarm shelved"),
+    ),
+    FieldSpec(
+        "bypassed", "Bypassed", "Yes or no: bypassed or inhibited at the time.",
+        ("bypassed", "is bypassed", "bypass", "in bypass", "bypass active", "inhibited",
+         "is inhibited", "alarm inhibited", "inhibit"),
+    ),
+    FieldSpec(
+        "maintenance", "Maintenance", "Yes or no: the equipment was under maintenance.",
+        ("maintenance", "in maintenance", "under maintenance", "maintenance mode",
+         "maintenance active", "maint"),
+    ),
+    FieldSpec(
+        "out_of_service", "Out of service", "Yes or no: taken out of service.",
+        ("out of service", "is out of service", "oos", "not in service"),
+    ),
 )  # fmt: skip
 
 FIELD_BY_NAME = {spec.name: spec for spec in FIELDS}
@@ -121,6 +140,55 @@ NUMERIC_PRIORITIES: dict[str, Priority] = {
     "4": Priority.LOW,
 }
 """A common convention, not a universal one, so using it raises a visible warning."""
+
+FLAG_SYNONYMS: dict[str, bool | None] = {
+    **dict.fromkeys(
+        (
+            "yes",
+            "y",
+            "true",
+            "t",
+            "1",
+            "x",
+            "on",
+            "active",
+            "suppressed",
+            "shelved",
+            "bypassed",
+            "bypass",
+            "inhibited",
+            "maintenance",
+            "in maintenance",
+            "under maintenance",
+            "out of service",
+            "oos",
+        ),
+        True,
+    ),
+    **dict.fromkeys(
+        (
+            "no",
+            "n",
+            "false",
+            "f",
+            "0",
+            "off",
+            "inactive",
+            "normal",
+            "in service",
+            "not suppressed",
+            "unsuppressed",
+            "not shelved",
+            "unshelved",
+            "not bypassed",
+            "not inhibited",
+            "not in maintenance",
+        ),
+        False,
+    ),
+    **dict.fromkeys(("", "-", "n/a", "na", "null", "none", "unknown"), None),
+}
+"""Values of the suppression, bypass, maintenance and out-of-service columns."""
 
 STATE_SYNONYMS: dict[str, AlarmAction] = {
     **dict.fromkeys(

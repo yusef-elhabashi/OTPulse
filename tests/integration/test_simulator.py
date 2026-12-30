@@ -91,7 +91,47 @@ def test_normal_operation_stays_quiet_for_many_seeds(database: Database) -> None
         assert findings == [], f"seed {seed}"
 
 
-def test_pump_failure_names_low_suction_as_candidate(
+def candidates(database: Database, source_id: int) -> list[models.EventCorrelation]:
+    """Best first."""
+    with database.reader() as session:
+        found = session.scalars(
+            select(models.EventCorrelation).where(
+                models.EventCorrelation.data_source_id == source_id,
+                models.EventCorrelation.method == CorrelationMethod.CAUSAL_CANDIDATE,
+            )
+        ).all()
+    return sorted(found, key=lambda item: item.metrics["rank"])
+
+
+@pytest.mark.parametrize("seed", [1, 42, 2026])
+@pytest.mark.parametrize("key", ["pump_failure", "related_events", "plant_week"])
+def test_the_pump_trip_is_the_top_ranked_candidate(
+    simulator: SimulatorService, database: Database, key: str, seed: int
+) -> None:
+    best = candidates(database, simulator.run_instantly(key, seed, START))[0]
+    assert best.title.startswith("P-101.SUCT LO")
+    with database.reader() as session:
+        alarms = {
+            (row.tag, row.condition)
+            for row in session.execute(
+                select(models.AlarmDefinition.tag, models.AlarmDefinition.condition)
+                .join(models.AlarmEvent)
+                .join(models.EventCorrelationMember)
+                .where(models.EventCorrelationMember.correlation_id == best.id)
+            )
+        }
+    assert ("P-101.RUN", "TRIP") in alarms
+
+
+@pytest.mark.parametrize("seed", [1, 42, 2026])
+@pytest.mark.parametrize("key", ["normal", "alarm_flood", "chattering", "standing"])
+def test_no_candidate_is_named_without_an_incident(
+    simulator: SimulatorService, database: Database, key: str, seed: int
+) -> None:
+    assert candidates(database, simulator.run_instantly(key, seed, START)) == []
+
+
+def test_pump_failure_contains_the_recurring_warning(
     simulator: SimulatorService, database: Database
 ) -> None:
     source_id = simulator.run_instantly("pump_failure", 42, START)
@@ -101,8 +141,6 @@ def test_pump_failure_names_low_suction_as_candidate(
                 models.EventCorrelation.data_source_id == source_id
             )
         ).all()
-    candidates = [c for c in found if c.method is CorrelationMethod.CAUSAL_CANDIDATE]
-    assert any(c.title.startswith("P-101.SUCT LO") for c in candidates)
     sequences = [c for c in found if c.method is CorrelationMethod.SEQUENCE]
     assert any(c.metrics["sequence"][:2] == ["P-101.SUCT LO", "P-101.VIB HI"] for c in sequences)
 

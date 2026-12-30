@@ -27,7 +27,9 @@ from otpulse.domain.enums import (
     DetectionAlgorithm,
     EquipmentType,
     Priority,
+    StandingClass,
 )
+from otpulse.domain.inhibits import FLAGS
 from otpulse.domain.references import correlation_ref, detection_ref, event_ref
 from otpulse.errors import InputError
 from otpulse.version import __version__
@@ -304,27 +306,35 @@ def _detection_table(detections: pd.DataFrame) -> Table:
     return Table(
         "Detections",
         ["Detection", "Type", "Severity", "Subject", "Start", "End", "Ongoing", "Events",
-         "Explanation", "Thresholds"],
+         "Explanation", "Thresholds", "Classification"],
         [
             [detection_ref(row.id), DetectionAlgorithm(row.algorithm).label,
              Priority(row.severity).label, row.subject, row.window_start.to_pydatetime(),
              row.window_end.to_pydatetime(), "Yes" if row.ongoing else "No", int(row.event_count),
-             row.explanation, json.dumps(row.thresholds, default=str)]
+             row.explanation, json.dumps(row.thresholds, default=str),
+             standing_class(row.metrics)]
             for row in detections.itertuples()
         ],
     )  # fmt: skip
+
+
+def standing_class(metrics: dict[str, Any]) -> str | None:
+    """Operational, maintenance or unknown for a standing alarm; None for other patterns."""
+    value = metrics.get("classification")
+    return StandingClass(value).label if value else None
 
 
 def _correlation_table(correlations: pd.DataFrame) -> Table:
     return Table(
         "Correlations",
         ["Correlation", "Method", "Title", "Start", "End", "Strength (0-1)", "Closeness",
-         "Relation", "Recurrence", "Events", "Explanation"],
+         "Relation", "Recurrence", "Events", "Explanation", "Grouped by", "Rank"],
         [
             [correlation_ref(row.id), CorrelationMethod(row.method).label, row.title,
              row.window_start.to_pydatetime(), row.window_end.to_pydatetime(),
              float(row.strength), row.strength_parts["closeness"], row.strength_parts["relation"],
-             row.strength_parts["recurrence"], int(row.event_count), row.explanation]
+             row.strength_parts["recurrence"], int(row.event_count), row.explanation,
+             row.metrics.get("grouped_by", "").capitalize() or None, row.metrics.get("rank")]
             for row in correlations.itertuples()
         ],
     )  # fmt: skip
@@ -339,16 +349,20 @@ def alarm_table(inside: pd.DataFrame) -> Table:
     def number(value: float) -> float | None:
         return None if pd.isna(value) else round(value, 3)
 
+    def answer(value: bool | None) -> str | None:
+        return None if pd.isna(value) else "Yes" if value else "No"
+
     return Table(
         "Alarms",
         ["Event", "Activated", "Tag", "Condition", "Equipment", "Area", "Priority", "State",
          "Acknowledged", "Acknowledged by", "Cleared", "Duration (s)", "Acknowledged after (s)",
-         "Description"],
+         "Description", "Suppressed", "Bypassed", "Maintenance", "Out of service"],
         [
             [event_ref(row.event_id), moment(row.activated_at), row.tag, row.condition,
              row.equipment, row.area, Priority(row.priority).label, AlarmState(row.state).label,
              moment(row.acknowledged_at), row.acknowledged_by, moment(row.cleared_at),
-             number(row.duration_s), number(row.ack_s), row.description]
+             number(row.duration_s), number(row.ack_s), row.description,
+             *(answer(getattr(row, name)) for name in FLAGS)]
             for row in inside.itertuples()
         ],
     )  # fmt: skip

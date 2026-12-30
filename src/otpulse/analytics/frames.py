@@ -8,11 +8,12 @@ from typing import Any
 import pandas as pd
 
 from otpulse.analytics.period import Period
+from otpulse.domain.inhibits import FLAGS
 
 SOURCE_COLUMNS = [
     "event_id", "definition_id", "tag", "condition", "description", "equipment_id", "equipment",
     "equipment_type", "area_id", "area", "priority", "state", "activated_at", "acknowledged_at",
-    "acknowledged_by", "cleared_at",
+    "acknowledged_by", "cleared_at", *FLAGS,
 ]  # fmt: skip
 EVENT_COLUMNS = [*SOURCE_COLUMNS, "alarm", "duration_s", "ack_s"]
 DETECTION_COLUMNS = [

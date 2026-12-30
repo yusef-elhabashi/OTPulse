@@ -8,9 +8,10 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
-from otpulse.correlation.engine import CANDIDATE_ROLE
+from otpulse.correlation.engine import CANDIDATE_ROLE, how_often
 from otpulse.detection.findings import format_span
-from otpulse.domain.enums import CorrelationMethod, DetectionAlgorithm
+from otpulse.domain.enums import CorrelationMethod, DetectionAlgorithm, StandingClass
+from otpulse.domain.inhibits import FLAGS, Inhibits
 from otpulse.domain.references import correlation_ref, detection_ref, event_ref, import_ref
 from otpulse.errors import NotFoundError
 from otpulse.ui.components import charts
@@ -35,6 +36,11 @@ _LABELS = {
     "mean_interval_minutes": "Mean interval (min)",
     "peak_count": "Peak in window",
     "peak_in_window": "Peak in window",
+    "activations_without_chattering": "Without chattering alarms",
+    "deduplicated_activations": "Counted once per alarm and window",
+    "first_out": "First-out",
+    "first_other_alarm": "First other alarm",
+    "first_other_seconds": "First other alarm after",
 }
 
 
@@ -42,11 +48,17 @@ def _pairs(values: dict[str, Any]) -> list[tuple[str, str]]:
     """Readable label and value pairs for stored thresholds or measurements."""
     pairs = []
     for key, value in values.items():
+        if value is None and key.startswith("first_other"):
+            continue
         label = _LABELS.get(key, key.replace("_", " ").capitalize())
         if key == "top_alarms":
             shown = ", ".join(f"{item['alarm']} ({item['activations']})" for item in value)
-        elif key.endswith("_seconds") and key in ("duration_seconds", "span_seconds"):
+        elif value is None:
+            shown = "None"
+        elif key in ("duration_seconds", "span_seconds", "first_other_seconds"):
             shown = format_span(value)
+        elif key == "classification":
+            shown = StandingClass(value).label
         elif isinstance(value, bool):
             shown = "Yes" if value else "No"
         elif isinstance(value, list):
@@ -98,6 +110,9 @@ def show_alarm(ctx: Context, event_id: int) -> None:
             ("Alarm limit", limit),
         ]
     )
+    stated = Inhibits(*(getattr(event, name) for name in FLAGS))
+    if stated.words(True):
+        note(f"The log marks this alarm as {' and '.join(stated.words(True))}.")
     history, results = st.columns([3, 2], gap="large")
     with history:
         st.html('<div class="op-head"><h3>State transitions</h3></div>')
@@ -239,6 +254,7 @@ def show_correlation(ctx: Context, correlation_id: int, key: str) -> None:
         areas = {item.id: item.name for item in ctx.app.areas(result.data_source_id)}
         facts(
             [
+                ("Grouped by", result.metrics.get("grouped_by", "–").capitalize()),
                 ("Equipment", registry.get(result.shared_equipment_id or 0, "None")),
                 ("Area", areas.get(result.shared_area_id or 0, "None")),
                 ("First event", ctx.local(result.window_start)),
@@ -247,6 +263,7 @@ def show_correlation(ctx: Context, correlation_id: int, key: str) -> None:
             narrow=True,
         )
     if result.method is CorrelationMethod.CAUSAL_CANDIDATE:
+        facts([("Named because", named_because(result.metrics))], narrow=True)
         note("A candidate is where to start looking. It is not a confirmed cause.")
     events = _evidence_events(ctx, [item.event_id for item in members]).set_index("event_id")
     rows = [item for item in members if item.event_id in events.index]
@@ -267,6 +284,15 @@ def show_correlation(ctx: Context, correlation_id: int, key: str) -> None:
     if result.method is CorrelationMethod.SEQUENCE:
         frame.insert(0, "Occurrence", [item.group_index + 1 for item in rows])
     _evidence_table(ctx, frame, [item.event_id for item in rows], f"{key}_members")
+
+
+def named_because(metrics: dict[str, Any]) -> str:
+    """Why a candidate is more than a coincidence."""
+    if "recurring" not in metrics:
+        return "Not recorded. Run the analysis again"
+    if metrics["recurring"]:
+        return "It starts a sequence that keeps returning"
+    return f"Coincidence would produce such a group {how_often(metrics['chance_weeks'])}"
 
 
 def _evidence_table(ctx: Context, frame: pd.DataFrame, event_ids: list[int], key: str) -> None:

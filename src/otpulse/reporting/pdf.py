@@ -397,7 +397,9 @@ def _correlations(content: ReportContent, styles: _Styles) -> list[Flowable]:
         return [*story, Paragraph("No related events were found in this period.", styles.body)]
     cited = _cited_events(content)
     first = (CorrelationMethod.CAUSAL_CANDIDATE.label, CorrelationMethod.SEQUENCE.label)
-    ranked = sorted(rows, key=lambda row: (row[1] not in first, -row[5]))[:MAX_LISTED]
+    ranked = sorted(  # candidates by rank, then sequences, then the rest by strength
+        rows, key=lambda row: (row[1] not in first, row[12] or len(rows) + 1, -row[5])
+    )[:MAX_LISTED]
     story.append(
         _table(
             styles,

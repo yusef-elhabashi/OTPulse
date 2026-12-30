@@ -9,6 +9,7 @@ import streamlit as st
 
 from otpulse.domain.enums import AlarmState, CorrelationMethod, DetectionAlgorithm, Priority
 from otpulse.domain.references import correlation_ref, detection_ref
+from otpulse.reporting.content import standing_class
 from otpulse.system.settings import Density
 from otpulse.ui.components.parts import GLYPH
 from otpulse.ui.context import Context
@@ -128,13 +129,18 @@ def detection_table(
             "Status": detections["ongoing"].map(lambda on: "Ongoing" if on else "Ended"),
         }
     )
+    classes = detections["metrics"].map(standing_class)
+    if len(classes) and classes.notna().all():  # a list of standing alarms only
+        frame.insert(4, "Classification", classes)
     if not with_type:
         frame = frame.drop(columns="Type")
     row = data_table(
         ctx,
         frame,
         key,
-        config=_widths(ID=62, Type=112, Severity=84, Subject=248, Events=58, Status=64)
+        config=_widths(
+            ID=62, Type=112, Severity=84, Subject=248, Classification=176, Events=58, Status=64
+        )
         | {"Started": _SHORT_TIME},
         priority_column="Severity",
         height=height,
@@ -158,12 +164,15 @@ def correlation_table(
             "Events": correlations["event_count"],
         }
     )
+    if correlations["rank"].notna().any():
+        ranks = [f"{rank}" if pd.notna(rank) else "–" for rank in correlations["rank"]]
+        frame.insert(1, "Rank", ranks)
     row = data_table(
         ctx,
         frame,
         key,
         config={
-            **_widths(ID=66, Method=190, Finding=420, Events=58),
+            **_widths(ID=66, Rank=52, Method=190, Finding=420, Events=58),
             "Strength": st.column_config.ProgressColumn(
                 format="%.2f",
                 min_value=0,
@@ -174,6 +183,6 @@ def correlation_table(
         },
         height=height,
         select=True,
-        alt="Correlations, strongest first",
+        alt="Correlations: ranked candidates, then the strongest first",
     )
     return None if row is None else int(correlations.iloc[row]["id"])

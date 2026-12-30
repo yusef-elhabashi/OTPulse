@@ -3,6 +3,10 @@
 An alarm is standing once it has been active for ``min_hours`` without a break. Alarms that
 are still active are judged at the end of the available data, not at today's date. Alarms
 whose clear was never recorded are skipped, because how long they lasted is unknown.
+
+Each finding says whether the log marks the alarm as suppressed, bypassed, under maintenance
+or out of service. Without such a statement the classification is unknown: how long an alarm
+stands, or how urgent it is, does not show whether the process or the instrument is at fault.
 """
 
 from __future__ import annotations
@@ -12,7 +16,7 @@ from datetime import datetime, timedelta
 
 from otpulse.detection.findings import Evidence, Finding, format_span
 from otpulse.detection.params import StandingParams
-from otpulse.domain.enums import DetectionAlgorithm
+from otpulse.domain.enums import DetectionAlgorithm, StandingClass
 from otpulse.domain.events import EventView
 
 
@@ -43,10 +47,12 @@ def detect_standing(
                 metrics={
                     "active_hours": round(seconds / 3600, 2),
                     "acknowledged": event.acknowledged_at is not None,
+                    "classification": event.inhibits.classification.value,
                 },
                 explanation=(
                     f"{event.alarm} was active for {format_span(seconds)} {ending}. "
-                    f"The limit is {params.min_hours:g} h. It was {acknowledged}."
+                    f"The limit is {params.min_hours:g} h. It was {acknowledged}. "
+                    f"{_classification_text(event)}"
                 ),
                 evidence=(
                     Evidence(
@@ -62,3 +68,16 @@ def detect_standing(
             )
         )
     return findings
+
+
+def _classification_text(event: EventView) -> str:
+    kind = event.inhibits.classification
+    reason = {
+        StandingClass.MAINTENANCE: "the log marks it as "
+        + " and ".join(event.inhibits.words(True)),
+        StandingClass.OPERATIONAL: "the log says that it was not "
+        + " or ".join(event.inhibits.words(False)),
+        StandingClass.UNKNOWN: "the log does not say whether it was suppressed or under "
+        "maintenance",
+    }[kind]
+    return f"Classification: {kind.label.lower()}, because {reason}."

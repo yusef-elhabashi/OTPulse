@@ -26,6 +26,8 @@ py -3.12 -m venv .venv
 | Browser tests (Microsoft Edge) | `.venv\Scripts\python.exe -m pytest tests\e2e -n 2 --dist loadfile` |
 | Performance guard, run alone | `.venv\Scripts\python.exe -m pytest -m performance` |
 | Scenarios | `.venv\Scripts\python.exe scripts\validate_scenarios.py` |
+| Candidates on 200 variants of every scenario | `.venv\Scripts\python.exe scripts\validate_seeds.py` |
+| Detections against an earlier state | `.venv\Scripts\python.exe scripts\compare_baseline.py docs\baseline_round2.json` |
 
 A bug fix needs a test that fails without the fix.
 

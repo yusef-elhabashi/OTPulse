@@ -28,6 +28,7 @@ from otpulse.domain.enums import (
     ImportStatus,
     Priority,
 )
+from otpulse.domain.inhibits import Inhibits
 from otpulse.errors import InputError
 from otpulse.intelligence.service import IntelligenceService
 from otpulse.reporting.service import ReportFormat, ReportRequest, ReportService
@@ -174,6 +175,71 @@ def test_limitations_name_what_is_missing(database: Database) -> None:
     assert "clear was never recorded" in notes
     assert "no acknowledgements" in notes
     assert "not proof of cause" in notes
+
+
+def test_the_classification_of_a_standing_alarm_is_reported(database: Database) -> None:
+    records = [
+        rec(0, tag="P-1.SEAL", inhibits=Inhibits(suppressed=True)),
+        rec(0, tag="P-2.SEAL"),
+        rec(2 * DAY - 60, tag="P-3.VIB"),
+    ]
+    source = build_source(database, records)
+    service = ReportService(database)
+    book = load_workbook(io.BytesIO(service.generate(request(source, ReportFormat.XLSX)).content))
+    rows = list(book["Detections"].iter_rows(values_only=True))
+    subject, shown = rows[0].index("Subject"), rows[0].index("Classification")
+    assert {row[subject]: row[shown] for row in rows[1:]} == {
+        "P-1.SEAL": "Maintenance or suppressed",
+        "P-2.SEAL": "Unknown",
+    }
+    alarms = list(book["Alarms"].iter_rows(values_only=True))
+    column = alarms[0].index("Suppressed")
+    assert sorted(str(row[column]) for row in alarms[1:]) == ["None", "None", "Yes"]
+    pdf = service.generate(request(source, ReportFormat.PDF)).content
+    text = " ".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
+    text = " ".join(text.split())
+    assert "Classification: maintenance or suppressed" in text
+    assert "Classification: unknown" in text
+
+
+@pytest.fixture
+def two_incidents(database: Database) -> int:
+    """Two trips of different size after warning pairs that are stronger than both."""
+    records = []
+    for hour in range(4):
+        records += [rec(hour * 3600, tag="P-1.A"), rec(hour * 3600 + 2, tag="P-1.B")]
+        records += [rec(hour * 3600 + 60, OFF, "P-1.A"), rec(hour * 3600 + 60, OFF, "P-1.B")]
+    for start, names in ((5 * 3600, "ABC"), (7 * 3600, "ABCDE")):
+        for step, name in enumerate(names):
+            records.append(rec(start + step * 40, tag=f"P-1.{name}"))
+            records.append(rec(start + 900, OFF, f"P-1.{name}"))
+    return build_source(database, records)
+
+
+def test_candidates_lead_the_correlations_in_the_order_of_their_rank(
+    database: Database, two_incidents: int
+) -> None:
+    with database.session() as session:
+        linked = load_snapshot(session, two_incidents).correlations
+    assert linked["method"].tolist()[:2] == ["CAUSAL_CANDIDATE"] * 2
+    assert "CAUSAL_CANDIDATE" not in linked["method"].tolist()[2:]
+    assert linked["event_count"].tolist()[:2] == [5, 3]
+    assert linked["strength"].iloc[2:].is_monotonic_decreasing
+
+
+def test_reports_show_rank_and_grouping(database: Database, two_incidents: int) -> None:
+    service = ReportService(database)
+    book = load_workbook(
+        io.BytesIO(service.generate(request(two_incidents, ReportFormat.XLSX)).content)
+    )
+    rows = list(book["Correlations"].iter_rows(values_only=True))
+    rank, grouped = rows[0].index("Rank"), rows[0].index("Grouped by")
+    assert [row[rank] for row in rows[1:4]] == [1, 2, None]
+    assert [row[grouped] for row in rows[1:3]] == ["Equipment", "Equipment"]
+    pdf = service.generate(request(two_incidents, ReportFormat.PDF)).content
+    text = " ".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
+    text = " ".join(text.split())
+    assert 0 < text.index("Rank 1 of 2") < text.index("Rank 2 of 2")
 
 
 def test_a_period_without_alarms_is_refused(database: Database, source_id: int) -> None:

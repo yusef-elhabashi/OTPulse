@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from otpulse.domain.enums import AlarmAction
+from otpulse.domain.inhibits import NOT_STATED, Inhibits
 from otpulse.domain.records import CanonicalRecord
 from otpulse.simulator.plant import POINTS, ROUTINE_POINTS, AlarmPoint
 
@@ -21,6 +22,7 @@ class _Occurrence:
     end: float | None
     acknowledged: float | None
     operator: str
+    inhibits: Inhibits
 
 
 class Timeline:
@@ -44,11 +46,13 @@ class Timeline:
         *,
         ack_after: float | None = None,
         unattended: bool = False,
+        inhibits: Inhibits = NOT_STATED,
     ) -> bool:
         """Raise an alarm. ``duration`` None leaves it active until the end of the data.
 
         The operator acknowledges after ``ack_after`` seconds, or after a typical delay for the
-        alarm's priority. ``unattended`` alarms are never acknowledged.
+        alarm's priority. ``unattended`` alarms are never acknowledged. ``inhibits``
+        is what the log says about suppression; by default it says nothing.
         """
         point = POINTS[key]
         end = float("inf") if duration is None else start + duration
@@ -66,6 +70,7 @@ class Timeline:
                 None if duration is None else end,
                 None if unattended else start + delay,
                 self.rng.choice(OPERATORS),
+                inhibits,
             )
         )
         return True
@@ -128,6 +133,7 @@ class Timeline:
             unit=point.unit,
             operator=item.operator if action is AlarmAction.ACKNOWLEDGE else None,
             sequence=index,
+            inhibits=item.inhibits,
         )
 
     def _value(self, action: AlarmAction, point: AlarmPoint) -> float | None:

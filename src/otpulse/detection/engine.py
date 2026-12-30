@@ -27,12 +27,15 @@ def run_detectors(
     ``events`` must be ordered by activation time. ``as_of`` is the end of the available data.
     """
     findings: list[Finding] = []
+    chattering = detect_chattering(events, as_of, params.chattering)
+    standing = detect_standing(events, as_of, params.standing)
     if params.flood.enabled:
-        findings += detect_floods(events, as_of, params.flood)
+        # Also when these two are not reported: a flood must not name one as its first-out.
+        findings += detect_floods(events, as_of, params.flood, [*chattering, *standing])
     if params.chattering.enabled:
-        findings += detect_chattering(events, as_of, params.chattering)
+        findings += chattering
     if params.standing.enabled:
-        findings += detect_standing(events, as_of, params.standing)
+        findings += standing
     if params.repeated.enabled:
         findings += detect_repeated(events, as_of, params.repeated)
     if params.burst.enabled:

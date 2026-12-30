@@ -63,6 +63,11 @@ class AlarmEvent(Base):
     acknowledged_by: Mapped[str | None] = mapped_column(String(120))
     message: Mapped[str | None] = mapped_column(Text)
     value: Mapped[float | None]
+    suppressed: Mapped[bool | None]
+    """This and the next three are None when the log does not say."""
+    bypassed: Mapped[bool | None]
+    maintenance: Mapped[bool | None]
+    out_of_service: Mapped[bool | None]
 
     definition: Mapped[AlarmDefinition] = relationship()
 
@@ -102,4 +107,9 @@ class AlarmStateTransition(Base):
     operator: Mapped[str | None] = mapped_column(String(120))
     message: Mapped[str | None] = mapped_column(Text)
     source_event_id: Mapped[str | None] = mapped_column(String(128))
+    suppressed: Mapped[bool | None]
+    """This and the next three are None when the log does not say."""
+    bypassed: Mapped[bool | None]
+    maintenance: Mapped[bool | None]
+    out_of_service: Mapped[bool | None]
     fingerprint: Mapped[str] = mapped_column(String(64))

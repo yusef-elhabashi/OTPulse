@@ -24,8 +24,8 @@ $env:OTPULSE_HOME = "$env:TEMP\otpulse-demo"
 | 4 | **Event Timeline** | Opens at the busiest six hours. The T-301 lane shows chattering |
 | 5 | **Data Imports:** upload `sample_data\simulated_pump_failure.csv` | Nothing is stored before the check. Name the source "Simulated sample: Pump failure", because an imported file is labelled as imported |
 | 6 | **Settings, Simulator:** scenario Alarm flood, live speed 1800, **Start live**, then open **Overview** | The page follows the simulation without a click |
-| 7 | **Intelligence Center, Alarm floods** | Measured values next to the thresholds, and the list of events as evidence |
-| 8 | Choose the pump failure source in the top bar, then **Event correlation**, **Potential root cause candidate** | Low suction pressure comes first. It is a place to start looking, not a confirmed cause |
+| 7 | **Intelligence Center, Alarm floods** | Measured values next to the thresholds. The first-out leads the list of events, even when a chattering alarm started earlier. The flood of 10 January has none, because chattering alone caused it |
+| 8 | Choose the pump failure source in the top bar, then **Event correlation**, **Potential root cause candidate** | One candidate: low suction pressure came first in the pump trip. It is a place to start looking, not a confirmed cause |
 | 9 | Choose the plant week, then **Equipment, Comparison** and **Analytics** | Ranking, trends, time of day. "Insufficient Data" instead of estimates |
 | 10 | **Reports:** create a PDF and open it | The same figures as the Overview |
 | 11 | Stop with `Ctrl+C`, start again | Data, settings and the open session are still there |
@@ -46,7 +46,15 @@ $env:OTPULSE_HOME = "$env:TEMP\otpulse-demo"
 .venv\Scripts\python.exe scripts\validate_scenarios.py
 ```
 
+To check the candidates on many variants of the scenarios, not only on the sample files:
+
+```powershell
+.venv\Scripts\python.exe scripts\validate_seeds.py
+```
+
 ## Videos and screenshots
+
+The videos and the full set of screenshots are not part of the repository. The scripts below create them.
 
 | File | Content |
 |---|---|

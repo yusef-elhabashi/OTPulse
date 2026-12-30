@@ -7,6 +7,7 @@ Rules, applied to one alarm definition's records in time order:
   through ``occurrence_at`` when the source states it (one-row-per-alarm exports do).
 * An ACTIVATE while the previous occurrence is still active means its clear was never
   logged. That occurrence ends as ENDED_UNKNOWN with no clear time, because none is known.
+* What any record of an occurrence says about suppression or maintenance belongs to it.
 * Records that fit nowhere are kept and flagged. They never change an occurrence.
 """
 
@@ -17,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from otpulse.domain.enums import AlarmAction, AlarmState, TransitionAnomaly
+from otpulse.domain.inhibits import NOT_STATED, Inhibits
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +30,7 @@ class StateRecord:
     occurred_at: datetime
     occurrence_at: datetime | None = None
     operator: str | None = None
+    inhibits: Inhibits = NOT_STATED
 
 
 @dataclass(slots=True, eq=False)
@@ -40,6 +43,7 @@ class Occurrence:
     acknowledged_at: datetime | None = None
     acknowledged_by: str | None = None
     cleared_at: datetime | None = None
+    inhibits: Inhibits = NOT_STATED
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +85,7 @@ def replay(
             if current is not None and current.state.is_active and record.occurrence_at is None:
                 current.state = AlarmState.ENDED_UNKNOWN
                 anomaly = TransitionAnomaly.MISSING_CLEAR
-            current = Occurrence(record.key, record.occurred_at)
+            current = Occurrence(record.key, record.occurred_at, inhibits=record.inhibits)
             occurrences.append(current)
             by_start[current.activated_at] = current
             steps.append(Step(record, current, AlarmState.NORMAL, current.state, anomaly))
@@ -102,6 +106,7 @@ def replay(
 
 
 def _advance(target: Occurrence, record: StateRecord) -> Step:
+    target.inhibits = target.inhibits.merged(record.inhibits)
     before = target.state
     acknowledging = record.action is AlarmAction.ACKNOWLEDGE
     after = (_AFTER_ACK if acknowledging else _AFTER_CLEAR).get(before)

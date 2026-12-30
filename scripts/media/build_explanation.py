@@ -238,7 +238,7 @@ def card_architecture(step: int) -> str:
     column = 'style="display:grid;gap:22px;width:{}px"'
     sources = (
         box(1, "Alarm log files", "CSV, Excel, JSON")
-        + box(1, "Plant simulator", "Ten repeatable scenarios")
+        + box(1, "Plant simulator", "Eleven repeatable scenarios")
         + box(2, "OPC UA adapter", "Optional, reads only")
     )
     engine = (

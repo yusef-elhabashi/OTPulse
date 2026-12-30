@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from otpulse.db.models import AlarmDefinition, AlarmEvent, Area, Equipment
 from otpulse.domain.events import EventView
+from otpulse.domain.inhibits import FLAGS, NOT_STATED, Inhibits
 
 
 def load_event_views(session: Session, data_source_id: int) -> list[EventView]:
@@ -28,6 +29,7 @@ def load_event_views(session: Session, data_source_id: int) -> list[EventView]:
             AlarmEvent.activated_at,
             AlarmEvent.acknowledged_at,
             AlarmEvent.cleared_at,
+            *(getattr(AlarmEvent, name) for name in FLAGS),
         )
         .join(AlarmDefinition, AlarmEvent.definition_id == AlarmDefinition.id)
         .join(Equipment, AlarmDefinition.equipment_id == Equipment.id)
@@ -35,4 +37,9 @@ def load_event_views(session: Session, data_source_id: int) -> list[EventView]:
         .where(AlarmEvent.data_source_id == data_source_id)
         .order_by(AlarmEvent.activated_at, AlarmEvent.id)
     )
-    return [EventView(*row) for row in rows]
+    count = len(FLAGS)
+    views = []
+    for row in rows:
+        said = Inhibits(*row[-count:])
+        views.append(EventView(*row[:-count], NOT_STATED if said == NOT_STATED else said))
+    return views

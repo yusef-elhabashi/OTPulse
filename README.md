@@ -4,10 +4,12 @@ Alarm log analytics for SCADA systems. Give it an export from an alarm system an
 
 Everything stays on one Windows computer: no cloud service, no connection to the plant. OTPulse reads logs. It never writes to a plant, sends a command or suppresses an alarm.
 
+![Overview page with simulated data](docs/overview.png)
+
 ## What a session leaves you with
 
 - **Findings with their evidence.** Each detected pattern stores the alarms behind it and the thresholds it was judged by, so a finding still explains itself after you change the settings later.
-- **Correlation groups.** Alarms that share equipment, area, time or a recurring order are grouped, with root-cause candidates marked as hints. Correlation says which alarms belong together, not why.
+- **Correlation groups.** Alarms that share equipment, area, time or a recurring order are grouped, with potential root cause candidates marked as hints. A candidate is named only when it starts a recurring sequence or is too unlikely for a coincidence, and it says which. Correlation says which alarms belong together, not why.
 - **Performance figures.** Alarm counts and rates, equipment rankings, trends and comparisons between periods, computed once and reused by both the dashboard and the reports.
 - **Exports.** PDF, Excel and CSV that repeat the dashboard's own calculations instead of re-deriving them.
 
@@ -22,9 +24,9 @@ Everything stays on one Windows computer: no cloud service, no connection to the
 
 | Pattern | Default rule |
 |---|---|
-| Alarm flood | 10 alarms activating within 10 minutes; ends when the window holds fewer than 5 |
+| Alarm flood | 10 alarms activating within 10 minutes; ends when the window holds fewer than 5. Names the first-out alarm, or says that chattering alone caused the flood |
 | Chattering | 3 activations of one alarm within 60 seconds, each with a recorded clear between them |
-| Standing | One event active for 24 hours or longer; alarms still open are judged at the end of the data |
+| Standing | One event active for 24 hours or longer; alarms still open are judged at the end of the data. Classified as operational, or maintenance or suppressed, only when the log says so |
 | Repeated | 5 occurrences of one alarm within 60 minutes |
 | Burst | 6 activations of at least 4 different alarms in the same 60 second window |
 | Threshold | A limit you set on count, alarms active at once, duration or acknowledgement time |
@@ -68,7 +70,8 @@ Commands that work directly on the database are for the person who administers t
 
 - It does not establish conformity with ISA-18.2 or IEC 62682. The figures help you judge an alarm system; they do not certify it.
 - A correlation is a hint about where to look, not a confirmed cause.
-- The ten plant scenarios are simulated, and they are labelled as simulated wherever they appear.
+- The eleven plant scenarios are simulated, and so is every number, screenshot and sample file here. They are labelled as simulated wherever they appear.
+- It has not been checked with a real plant log. [Here is how to do that](docs/REAL_LOG_VALIDATION.md).
 
 ## Documentation
 
@@ -79,7 +82,11 @@ Commands that work directly on the database are for the person who administers t
 | [Demonstration guide](docs/DEMONSTRATION_GUIDE.md) | A guided tour and how to rebuild the videos |
 | [Security](docs/SECURITY.md) | Accounts, roles, data protection |
 | [Scenario results](docs/SCENARIO_RESULTS.md) | Expected and detected results of all scenarios |
+| [Test report](docs/FINAL_TEST_REPORT.md) | Tests, many seeds and performance measurements |
+| [Validation with a real log](docs/REAL_LOG_VALIDATION.md) | What is needed to check OTPulse on a real plant |
 | [Audit report](docs/FINAL_AUDIT_REPORT.md) | Defects found and fixed |
+| [Release notes](RELEASE_NOTES.md) | Changes, with results before and after |
+| [Contributing](CONTRIBUTING.md) | Development setup, tests and rules |
 
 ## License
 

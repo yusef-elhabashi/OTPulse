@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from otpulse.alarms.store import store_records
+from otpulse.correlation.params import CorrelationParams
 from otpulse.db import models
 from otpulse.db.engine import Database
 from otpulse.detection.params import ChatteringParams, DetectionParams
@@ -122,3 +123,22 @@ def test_settings_round_trip_and_fall_back_to_defaults(database: Database) -> No
         session.add(models.SystemSetting(key="detection", value={"flood": {"start_count": -1}}))
     with database.session() as session:
         assert load_settings(session, DetectionParams) == DetectionParams()
+
+
+def test_settings_saved_by_an_earlier_version_are_kept(database: Database) -> None:
+    """New settings take their defaults; the ones that were stored stay as they were."""
+    detection = DetectionParams().model_dump(mode="json")
+    detection["flood"].pop("dedup_minutes")
+    detection["flood"]["start_count"] = 12
+    correlation = CorrelationParams().model_dump(mode="json")
+    for name in ("max_group_size", "candidate_min_alarms", "candidate_max_unrelated"):
+        correlation.pop(name)
+    correlation["window_seconds"] = 90
+    with database.session() as session:
+        session.add(models.SystemSetting(key="detection", value=detection))
+        session.add(models.SystemSetting(key="correlation", value=correlation))
+    with database.session() as session:
+        flood = load_settings(session, DetectionParams).flood
+        linking = load_settings(session, CorrelationParams)
+    assert (flood.start_count, flood.dedup_minutes) == (12, 10)
+    assert (linking.window_seconds, linking.candidate_min_alarms) == (90, 3)

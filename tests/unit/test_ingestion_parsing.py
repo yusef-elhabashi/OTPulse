@@ -307,3 +307,48 @@ def test_an_ambiguous_number_is_flagged() -> None:
     result = parse('Timestamp,Tag,Priority,Value\n2026-01-05 08:00:00,T1,High,"1,234"\n')
     assert result.records[0].value == 1.234
     assert "AMBIGUOUS_NUMBER" in codes(result, IssueSeverity.WARNING)
+
+
+# --- suppression, bypass, maintenance and out-of-service columns ---------------------------
+
+
+@pytest.mark.parametrize(
+    ("column", "field"),
+    [
+        ("Suppressed", "suppressed"),
+        ("Shelved", "suppressed"),
+        ("Bypass", "bypassed"),
+        ("Inhibited", "bypassed"),
+        ("In Maintenance", "maintenance"),
+        ("Maintenance Mode", "maintenance"),
+        ("Out Of Service", "out_of_service"),
+        ("OOS", "out_of_service"),
+    ],
+)
+def test_suppression_columns_are_recognised(column: str, field: str) -> None:
+    assert suggest_mapping(["Timestamp", "Tag", "Priority", column])[field] == column
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Yes", True), ("TRUE", True), ("1", True), ("Suppressed", True), ("Shelved", True),
+        ("no", False), ("False", False), ("0", False), ("Not suppressed", False),
+        ("", None), ("N/A", None),
+    ],
+)  # fmt: skip
+def test_suppression_values_are_read(text: str, expected: bool | None) -> None:
+    result = parse(HEADER.strip() + ",Suppressed\n" + ROW.strip() + f",{text}\n")
+    assert result.records[0].inhibits.suppressed is expected
+    assert result.issues == []
+
+
+def test_an_unknown_suppression_value_is_reported_and_left_open() -> None:
+    result = parse(HEADER.strip() + ",Suppressed\n" + ROW.strip() + ",perhaps\n")
+    assert result.records[0].inhibits.suppressed is None
+    assert codes(result, IssueSeverity.WARNING) == ["UNKNOWN_FLAG"]
+
+
+def test_a_log_without_suppression_columns_says_nothing_about_them() -> None:
+    record = parse(HEADER + ROW).records[0]
+    assert not any(value is not None for value in record.inhibits)

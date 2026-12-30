@@ -17,6 +17,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from otpulse.domain.enums import AlarmAction, EquipmentType, IssueSeverity, Priority
+from otpulse.domain.inhibits import FLAGS, Inhibits
 from otpulse.domain.records import DEFAULT_CONDITION, UNASSIGNED, CanonicalRecord
 from otpulse.errors import IngestionError
 from otpulse.ingestion.mapping import ColumnMapping
@@ -24,6 +25,7 @@ from otpulse.ingestion.readers import SourceRow, SourceTable
 from otpulse.ingestion.schema import (
     FIELD_BY_NAME,
     FIELDS,
+    FLAG_SYNONYMS,
     NUMERIC_PRIORITIES,
     PRIORITY_SYNONYMS,
     STATE_SYNONYMS,
@@ -132,6 +134,8 @@ class _Normalizer:
         self.result = NormalizedImport(total_rows=len(table.rows))
         self.state_log = "state" in mapping and "cleared_at" not in mapping
         """Each row is one state change, rather than one alarm with all its times."""
+        self.flags = [name for name in FLAGS if name in mapping]
+        """The suppression columns of this log. Most logs have none, and then none are read."""
         self.numeric_priority_rows = 0
         self.seen: set[str] = set()
         self.latest_plausible = datetime.now(UTC) + timedelta(days=1)
@@ -343,6 +347,9 @@ class _Normalizer:
         fields["equipment_type"] = self._equipment_type(row, text.get("equipment_type", ""))
         for name in _NUMBER_FIELDS:
             fields[name] = self._number(row, name, text.get(name, ""))
+        if self.flags:
+            said = {name: self._flag(row, name, text[name]) for name in self.flags}
+            fields["inhibits"] = Inhibits(**said)
         return fields
 
     def _priority(
@@ -391,6 +398,16 @@ class _Normalizer:
             f'Equipment type "{text[:60]}" is not recognised and was read as Other.',
         )  # fmt: skip
         return EquipmentType.OTHER
+
+    def _flag(self, row: SourceRow, name: str, text: str) -> bool | None:
+        key = " ".join(text.lower().replace("_", " ").split())
+        if key not in FLAG_SYNONYMS:
+            self._warn(
+                row, "UNKNOWN_FLAG", name,
+                f'{FIELD_BY_NAME[name].label} "{text[:60]}" is neither yes nor no and was left '
+                "open.",
+            )  # fmt: skip
+        return FLAG_SYNONYMS.get(key)
 
     def _number(self, row: SourceRow, name: str, text: str) -> float | None:
         if not text:
